@@ -1,10 +1,10 @@
-/* Shared form rules. The same functions run on the server in Phase 3. */
+/* Shared form rules, used by the forms and again by the server actions. */
 
 export function validateUsername(v: string) {
   const s = v.trim();
   if (!s) return "Choose a username.";
   if (s.length < 3 || s.length > 20) return "Use 3 to 20 characters.";
-  if (!/^[a-zA-Z0-9._]+$/.test(s)) return "Use letters, numbers, dots or underscores only.";
+  if (!/^[a-zA-Z0-9_]+$/.test(s)) return "Use letters, numbers or underscores only.";
   return undefined;
 }
 

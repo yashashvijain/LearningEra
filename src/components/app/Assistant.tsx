@@ -1,9 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { SendHorizontal } from "lucide-react";
-import { Illustration } from "@/components/illustrations/Illustration";
-import { PreviewNotice } from "@/components/ui/primitives";
+import { Notice } from "@/components/lv/bits";
 
 const SUGGESTIONS = [
   "What's the difference between は and が?",
@@ -18,62 +18,38 @@ const SUGGESTIONS = [
 export function Assistant() {
   const [draft, setDraft] = useState("");
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <div className="flex items-center gap-4">
-        <Illustration name="assistant" size={52} />
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Learning assistant</h1>
-          <p className="text-muted">Ask about words and grammar, get examples, or practise a conversation.</p>
+    <section className="band">
+      <div className="wrap assistant">
+        <h1 style={{ fontSize: "clamp(36px, 5vw, 52px)" }}>Learning assistant</h1>
+        <p className="sub">Ask about words and grammar, get examples, or practise a conversation.</p>
+        <Notice>The assistant isn&apos;t connected yet. It needs an AI provider key on the server, which is set up in Phase 4. Nothing you type here is sent anywhere.</Notice>
+
+        <div className="panel chat" style={{ marginTop: 20 }}>
+          <motion.div className="bubble" initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}>
+            <small>Assistant</small>
+            Hi! Once I&apos;m connected I can explain grammar, give you example sentences and practise conversations with you.
+          </motion.div>
         </div>
-      </div>
 
-      <PreviewNotice>
-        The assistant isn&apos;t connected yet. It needs an AI provider key on the server, which is set up in Phase 4.
-        Nothing you type here is sent anywhere.
-      </PreviewNotice>
-
-      <div>
-        <h2 className="text-sm font-semibold">Try asking</h2>
-        <ul className="mt-3 flex flex-wrap gap-2">
+        <p style={{ fontWeight: 700, marginBottom: 0 }}>Try asking</p>
+        <div className="suggestions">
           {SUGGESTIONS.map((s) => (
-            <li key={s}>
-              <button
-                type="button"
-                onClick={() => setDraft(s)}
-                className="rounded-full border border-border bg-surface px-3.5 py-2 text-left text-sm hover:border-border-strong"
-              >
-                {s}
-              </button>
-            </li>
+            <motion.button key={s} type="button" whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }} onClick={() => setDraft(s)}>
+              {s}
+            </motion.button>
           ))}
-        </ul>
-      </div>
+        </div>
 
-      <form
-        onSubmit={(e) => e.preventDefault()}
-        className="flex items-end gap-2 rounded-card border border-border bg-surface p-2"
-      >
-        <label htmlFor="ask" className="sr-only">
-          Your question
-        </label>
-        <textarea
-          id="ask"
-          rows={2}
-          value={draft}
-          onChange={(e) => setDraft(e.target.value)}
-          placeholder="Ask a question about the language you're learning…"
-          className="min-h-12 flex-1 resize-none bg-transparent px-2 py-2 text-[15px] outline-none"
-        />
-        <button
-          type="submit"
-          disabled
-          aria-label="Send (available once the assistant is connected)"
-          title="Available once the assistant is connected"
-          className="grid h-10 w-10 place-items-center rounded-[10px] bg-accent-strong text-on-accent disabled:opacity-40"
-        >
-          <SendHorizontal size={18} />
-        </button>
-      </form>
-    </div>
+        <form onSubmit={(e) => e.preventDefault()} className="composer">
+          <label htmlFor="ask" className="sr-only">
+            Your question
+          </label>
+          <input id="ask" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask about the language you're learning…" autoComplete="off" />
+          <button type="submit" className="btn" disabled aria-label="Send (available once the assistant is connected)" title="Available once the assistant is connected">
+            <SendHorizontal size={18} aria-hidden />
+          </button>
+        </form>
+      </div>
+    </section>
   );
 }

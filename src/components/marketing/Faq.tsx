@@ -1,13 +1,15 @@
-import { ChevronDown } from "lucide-react";
-
 const FAQ = [
   {
     q: "Do I need any experience?",
-    a: "No. Every course starts from the very beginning, with pictures, audio and romanization where the language uses another script.",
+    a: "No. Every world starts from the very beginning, with pictures, audio and romanization where the language uses another script.",
   },
   {
     q: "How long is each lesson?",
     a: "Most lessons take five to ten minutes. You choose a daily goal, from five to twenty minutes.",
+  },
+  {
+    q: "What happens when I get an answer wrong?",
+    a: "The question comes back later in the same lesson, with its answers in a new order. A lesson only finishes once every question has been answered correctly.",
   },
   {
     q: "How does the audio work?",
@@ -19,24 +21,17 @@ const FAQ = [
   },
   {
     q: "Is my progress saved?",
-    a: "Yes. Your lessons, XP, streak and badges are saved to your account, so you can continue on any device.",
-  },
-  {
-    q: "Can I learn more than one language?",
-    a: "Yes. Start as many as you like and switch between them at any time; each keeps its own progress.",
+    a: "Yes. Create a free account and every lesson you finish, your XP and your streak are saved, so you can continue on any device. You can try lessons without an account, but nothing is saved.",
   },
 ];
 
 export function Faq() {
   return (
-    <div className="divide-y divide-border border-y border-border">
+    <div className="faq">
       {FAQ.map((item) => (
-        <details key={item.q} className="group py-1">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4 font-semibold [&::-webkit-details-marker]:hidden">
-            {item.q}
-            <ChevronDown size={18} className="shrink-0 text-muted transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <p className="pb-5 text-muted">{item.a}</p>
+        <details key={item.q}>
+          <summary>{item.q}</summary>
+          <p>{item.a}</p>
         </details>
       ))}
     </div>

@@ -1,10 +1,10 @@
-import { Header } from "@/components/marketing/Header";
-import { Footer } from "@/components/marketing/Footer";
+import { SiteNav } from "@/components/lv/SiteNav";
+import { Footer } from "@/components/lv/Footer";
 
 export default function MarketingLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <Header />
+      <SiteNav />
       <main id="main">{children}</main>
       <Footer />
     </>

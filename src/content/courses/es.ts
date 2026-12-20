@@ -1,0 +1,290 @@
+/* Spanish: first two lessons (greetings, drinks and food). Together they use all
+   12 exercise types. Status "draft": written carefully from standard beginner
+   Spanish; get a native-speaker review before launch. */
+
+import type { Lesson, VocabItem } from "../types";
+
+const greetingsVocab: VocabItem[] = [
+  { id: "es-hola", text: "Hola", meaning: "Hello / Hi", illustration: "hello", note: "The h is silent: “ola”." },
+  { id: "es-buenosdias", text: "Buenos días", meaning: "Good morning", illustration: "morning" },
+  { id: "es-buenasnoches", text: "Buenas noches", meaning: "Good evening / Good night", illustration: "evening", note: "Buenas tardes = good afternoon." },
+  { id: "es-adios", text: "Adiós", meaning: "Goodbye", illustration: "goodbye", note: "Hasta luego = see you later." },
+  { id: "es-gracias", text: "Gracias", meaning: "Thank you", illustration: "thanks", note: "Muchas gracias = thank you very much." },
+  { id: "es-perdon", text: "Perdón", meaning: "Sorry / Excuse me", illustration: "excuse" },
+];
+
+export const esGreetings: Lesson = {
+  id: "es-a1-greetings-1",
+  title: "Hello and goodbye",
+  summary: "Six phrases you'll use every day, from hola to gracias.",
+  minutes: 6,
+  xp: 10,
+  status: "draft",
+  vocab: greetingsVocab,
+  exercises: [
+    {
+      id: "g1",
+      type: "image_to_word",
+      instruction: "Which greeting matches the picture?",
+      image: "morning",
+      options: [{ text: "Buenas noches" }, { text: "Buenos días" }, { text: "Adiós" }, { text: "Gracias" }],
+      answer: 1,
+      explanation: "Buenos días is used in the morning.",
+    },
+    {
+      id: "g2",
+      type: "word_to_image",
+      instruction: "Choose the picture that matches.",
+      word: { text: "Gracias", meaning: "Thank you" },
+      options: [
+        { illustration: "hello", label: "Waving hello" },
+        { illustration: "goodbye", label: "Leaving through a door" },
+        { illustration: "thanks", label: "A heart in a speech bubble" },
+        { illustration: "evening", label: "The moon at night" },
+      ],
+      answer: 2,
+    },
+    {
+      id: "g3",
+      type: "listening",
+      instruction: "Listen, then choose what you heard.",
+      audio: { text: "Buenas noches", meaning: "Good evening" },
+      options: [{ text: "Good morning" }, { text: "Good evening" }, { text: "Goodbye" }, { text: "Hello" }],
+      answer: 1,
+    },
+    {
+      id: "g4",
+      type: "multiple_choice",
+      instruction: "Choose the best answer.",
+      question: "You bump into someone on a busy bus. What do you say?",
+      options: [{ text: "Perdón" }, { text: "Hola" }, { text: "Buenos días" }, { text: "Adiós" }],
+      answer: 0,
+      explanation: "Perdón means both “sorry” and “excuse me”.",
+    },
+    {
+      id: "g5",
+      type: "pronunciation",
+      instruction: "Listen, then say it out loud.",
+      target: { text: "Buenos días", meaning: "Good morning" },
+    },
+    {
+      id: "g6",
+      type: "conversation",
+      instruction: "Reply in the conversation.",
+      scene: "A small shop, in the morning.",
+      turns: [
+        { speaker: "them", line: { text: "¡Buenos días!", meaning: "Good morning!" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "¡Buenos días!", meaning: "Good morning!" },
+            { text: "¡Buenas noches!", meaning: "Good evening!" },
+            { text: "¡Adiós!", meaning: "Goodbye!" },
+          ],
+          answer: 0,
+        },
+        { speaker: "them", line: { text: "Aquí tiene.", meaning: "Here you are." } },
+        {
+          speaker: "you",
+          options: [
+            { text: "Perdón.", meaning: "Sorry." },
+            { text: "¡Hola!", meaning: "Hello!" },
+            { text: "¡Gracias!", meaning: "Thank you!" },
+          ],
+          answer: 2,
+        },
+      ],
+    },
+    {
+      id: "g7",
+      type: "audio_comprehension",
+      instruction: "Listen to the speaker, then answer.",
+      audio: { text: "¡Buenas noches! Muchas gracias.", meaning: "Good evening! Thank you very much." },
+      question: "When is the speaker most likely talking?",
+      options: [{ text: "In the evening" }, { text: "Early in the morning" }, { text: "At lunchtime" }],
+      answer: 0,
+      explanation: "Buenas noches is used in the evening and at night.",
+    },
+    {
+      id: "g8",
+      type: "flashcards",
+      instruction: "Review: tap a card to turn it over.",
+      cards: greetingsVocab.map((v) => v.id),
+    },
+  ],
+};
+
+const foodVocab: VocabItem[] = [
+  { id: "es-agua", text: "el agua", meaning: "Water", illustration: "water", note: "Feminine, but uses el because it starts with a stressed a." },
+  { id: "es-te", text: "el té", meaning: "Tea", illustration: "tea" },
+  { id: "es-cafe", text: "el café", meaning: "Coffee", illustration: "coffee" },
+  { id: "es-pan", text: "el pan", meaning: "Bread", illustration: "bread" },
+  { id: "es-arroz", text: "el arroz", meaning: "Rice", illustration: "rice" },
+  { id: "es-manzana", text: "la manzana", meaning: "Apple", illustration: "apple" },
+  {
+    id: "es-s-drink",
+    text: "Yo bebo agua.",
+    meaning: "I drink water.",
+    illustration: "drink",
+    tokens: [
+      { text: "Yo", meaning: "I" },
+      { text: "bebo", meaning: "drink" },
+      { text: "agua", meaning: "water" },
+    ],
+  },
+  {
+    id: "es-s-eat",
+    text: "Como pan.",
+    meaning: "I eat bread.",
+    illustration: "bread",
+    note: "Spanish usually drops yo: the -o ending already means “I”.",
+    tokens: [
+      { text: "Como", meaning: "I eat" },
+      { text: "pan", meaning: "bread" },
+    ],
+  },
+  {
+    id: "es-s-please",
+    text: "Un café, por favor.",
+    meaning: "A coffee, please.",
+    illustration: "coffee",
+    tokens: [
+      { text: "Un café", meaning: "a coffee" },
+      { text: "por favor", meaning: "please" },
+    ],
+  },
+];
+
+export const esFood: Lesson = {
+  id: "es-a1-food-1",
+  title: "Drinks and food",
+  summary: "Water, tea, coffee and a few basics, then your first full sentences.",
+  minutes: 9,
+  xp: 15,
+  status: "draft",
+  vocab: foodVocab,
+  exercises: [
+    {
+      id: "f1",
+      type: "image_to_word",
+      instruction: "Which word matches the picture?",
+      image: "water",
+      options: [{ text: "el té" }, { text: "el pan" }, { text: "el agua" }, { text: "la manzana" }],
+      answer: 2,
+    },
+    {
+      id: "f2",
+      type: "word_to_image",
+      instruction: "Choose the picture that matches.",
+      word: { text: "el café", meaning: "Coffee" },
+      options: [
+        { illustration: "tea", label: "A cup of tea" },
+        { illustration: "coffee", label: "A mug of coffee" },
+        { illustration: "water", label: "A glass of water" },
+        { illustration: "bread", label: "A loaf of bread" },
+      ],
+      answer: 1,
+    },
+    {
+      id: "f3",
+      type: "listening",
+      instruction: "Listen, then choose what you heard.",
+      audio: { text: "la manzana", meaning: "Apple" },
+      options: [{ text: "Bread" }, { text: "Rice" }, { text: "Apple" }, { text: "Water" }],
+      answer: 2,
+    },
+    {
+      id: "f4",
+      type: "multiple_choice",
+      instruction: "Choose the correct word.",
+      question: "Which word means “rice”?",
+      options: [{ text: "el pan" }, { text: "el arroz" }, { text: "la manzana" }, { text: "el agua" }],
+      answer: 1,
+    },
+    {
+      id: "f5",
+      type: "fill_blank",
+      instruction: "Complete the sentence.",
+      before: "Yo ",
+      after: " agua.",
+      translation: "I drink water.",
+      options: [{ text: "como" }, { text: "bebo" }, { text: "café" }],
+      answer: 1,
+      explanation: "Bebo means “I drink” (from beber). Como means “I eat”.",
+    },
+    {
+      id: "f6",
+      type: "arrange",
+      instruction: "Put the words in order.",
+      translation: "I want a coffee, please.",
+      tokens: [{ text: "Quiero" }, { text: "un" }, { text: "café" }, { text: "por favor" }],
+      explanation: "Quiero means “I want”. Adding por favor keeps it polite.",
+    },
+    {
+      id: "f7",
+      type: "translate",
+      instruction: "Type this in English.",
+      source: { text: "Como pan.", meaning: "I eat bread." },
+      accepted: ["i eat bread", "i am eating bread", "im eating bread", "i eat some bread"],
+      explanation: "Como = I eat. The -o ending shows the subject is “I”.",
+    },
+    {
+      id: "f8",
+      type: "sentence_build",
+      instruction: "Build the English meaning.",
+      source: { text: "Un café, por favor.", meaning: "A coffee, please." },
+      answer: ["A", "coffee", "please"],
+      distractors: ["tea", "thank", "you", "water"],
+    },
+    {
+      id: "f9",
+      type: "pronunciation",
+      instruction: "Listen, then say it out loud.",
+      target: { text: "Un café, por favor.", meaning: "A coffee, please." },
+    },
+    {
+      id: "f10",
+      type: "conversation",
+      instruction: "Order at the café.",
+      scene: "A café counter in Madrid.",
+      turns: [
+        { speaker: "them", line: { text: "¡Hola! ¿Qué desea?", meaning: "Hello! What would you like?" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "¡Adiós!", meaning: "Goodbye!" },
+            { text: "Un café, por favor.", meaning: "A coffee, please." },
+            { text: "¡Buenas noches!", meaning: "Good evening!" },
+          ],
+          answer: 1,
+        },
+        { speaker: "them", line: { text: "Aquí tiene.", meaning: "Here you are." } },
+        {
+          speaker: "you",
+          options: [
+            { text: "¡Gracias!", meaning: "Thank you!" },
+            { text: "Perdón.", meaning: "Sorry." },
+            { text: "¿Pan?", meaning: "Bread?" },
+          ],
+          answer: 0,
+        },
+      ],
+    },
+    {
+      id: "f11",
+      type: "audio_comprehension",
+      instruction: "Listen to the customer, then answer.",
+      audio: { text: "Un té y pan, por favor.", meaning: "A tea and bread, please." },
+      question: "What does the customer order?",
+      options: [{ text: "Tea and bread" }, { text: "Coffee and bread" }, { text: "Water and an apple" }, { text: "Tea and rice" }],
+      answer: 0,
+      explanation: "Y means “and”: un té y pan = a tea and bread.",
+    },
+    {
+      id: "f12",
+      type: "flashcards",
+      instruction: "Review: tap a card to turn it over.",
+      cards: foodVocab.slice(0, 6).map((v) => v.id),
+    },
+  ],
+};

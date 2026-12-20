@@ -1,0 +1,290 @@
+/* French: first two lessons (greetings, drinks and food). Together they use all
+   12 exercise types. Status "draft": written carefully from standard beginner
+   French; get a native-speaker review before launch. */
+
+import type { Lesson, VocabItem } from "../types";
+
+const greetingsVocab: VocabItem[] = [
+  { id: "fr-bonjour", text: "Bonjour", meaning: "Hello / Good morning", illustration: "morning", note: "Used all day, until early evening." },
+  { id: "fr-salut", text: "Salut", meaning: "Hi (informal)", illustration: "hello", note: "With friends and family. Also means “bye”." },
+  { id: "fr-bonsoir", text: "Bonsoir", meaning: "Good evening", illustration: "evening" },
+  { id: "fr-aurevoir", text: "Au revoir", meaning: "Goodbye", illustration: "goodbye" },
+  { id: "fr-merci", text: "Merci", meaning: "Thank you", illustration: "thanks", note: "Merci beaucoup = thank you very much." },
+  { id: "fr-pardon", text: "Pardon", meaning: "Sorry / Excuse me", illustration: "excuse" },
+];
+
+export const frGreetings: Lesson = {
+  id: "fr-a1-greetings-1",
+  title: "Hello and goodbye",
+  summary: "Six words you'll use every day, from bonjour to merci.",
+  minutes: 6,
+  xp: 10,
+  status: "draft",
+  vocab: greetingsVocab,
+  exercises: [
+    {
+      id: "g1",
+      type: "image_to_word",
+      instruction: "Which greeting matches the picture?",
+      image: "evening",
+      options: [{ text: "Bonjour" }, { text: "Merci" }, { text: "Bonsoir" }, { text: "Pardon" }],
+      answer: 2,
+      explanation: "Bonsoir is used in the evening.",
+    },
+    {
+      id: "g2",
+      type: "word_to_image",
+      instruction: "Choose the picture that matches.",
+      word: { text: "Merci", meaning: "Thank you" },
+      options: [
+        { illustration: "hello", label: "Waving hello" },
+        { illustration: "goodbye", label: "Leaving through a door" },
+        { illustration: "thanks", label: "A heart in a speech bubble" },
+        { illustration: "evening", label: "The moon at night" },
+      ],
+      answer: 2,
+    },
+    {
+      id: "g3",
+      type: "listening",
+      instruction: "Listen, then choose what you heard.",
+      audio: { text: "Au revoir", meaning: "Goodbye" },
+      options: [{ text: "Good morning" }, { text: "Thank you" }, { text: "Goodbye" }, { text: "Good evening" }],
+      answer: 2,
+    },
+    {
+      id: "g4",
+      type: "multiple_choice",
+      instruction: "Choose the best answer.",
+      question: "You bump into someone in the street. What do you say?",
+      options: [{ text: "Pardon" }, { text: "Bonsoir" }, { text: "Salut" }, { text: "Au revoir" }],
+      answer: 0,
+      explanation: "Pardon means both “sorry” and “excuse me”.",
+    },
+    {
+      id: "g5",
+      type: "pronunciation",
+      instruction: "Listen, then say it out loud.",
+      target: { text: "Bonjour", meaning: "Hello" },
+    },
+    {
+      id: "g6",
+      type: "conversation",
+      instruction: "Reply in the conversation.",
+      scene: "A bakery, in the morning.",
+      turns: [
+        { speaker: "them", line: { text: "Bonjour !", meaning: "Hello!" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "Bonjour !", meaning: "Hello!" },
+            { text: "Bonsoir !", meaning: "Good evening!" },
+            { text: "Au revoir !", meaning: "Goodbye!" },
+          ],
+          answer: 0,
+        },
+        { speaker: "them", line: { text: "Voilà votre pain.", meaning: "Here's your bread." } },
+        {
+          speaker: "you",
+          options: [
+            { text: "Pardon.", meaning: "Sorry." },
+            { text: "Merci, au revoir !", meaning: "Thank you, goodbye!" },
+            { text: "Bonsoir !", meaning: "Good evening!" },
+          ],
+          answer: 1,
+        },
+      ],
+    },
+    {
+      id: "g7",
+      type: "audio_comprehension",
+      instruction: "Listen to the speaker, then answer.",
+      audio: { text: "Bonsoir ! Merci beaucoup.", meaning: "Good evening! Thank you very much." },
+      question: "When is the speaker most likely talking?",
+      options: [{ text: "In the evening" }, { text: "Early in the morning" }, { text: "At lunchtime" }],
+      answer: 0,
+      explanation: "Bonsoir is the evening greeting.",
+    },
+    {
+      id: "g8",
+      type: "flashcards",
+      instruction: "Review: tap a card to turn it over.",
+      cards: greetingsVocab.map((v) => v.id),
+    },
+  ],
+};
+
+const foodVocab: VocabItem[] = [
+  { id: "fr-eau", text: "l'eau", meaning: "Water", illustration: "water", note: "Feminine: de l'eau = some water." },
+  { id: "fr-the", text: "le thé", meaning: "Tea", illustration: "tea" },
+  { id: "fr-cafe", text: "le café", meaning: "Coffee", illustration: "coffee", note: "Also means a café." },
+  { id: "fr-pain", text: "le pain", meaning: "Bread", illustration: "bread" },
+  { id: "fr-riz", text: "le riz", meaning: "Rice", illustration: "rice" },
+  { id: "fr-pomme", text: "la pomme", meaning: "Apple", illustration: "apple" },
+  {
+    id: "fr-s-drink",
+    text: "Je bois de l'eau.",
+    meaning: "I drink water. / I'm drinking water.",
+    illustration: "drink",
+    tokens: [
+      { text: "Je", meaning: "I" },
+      { text: "bois", meaning: "drink" },
+      { text: "de l'eau", meaning: "(some) water" },
+    ],
+  },
+  {
+    id: "fr-s-eat",
+    text: "Je mange du pain.",
+    meaning: "I eat bread. / I'm eating bread.",
+    illustration: "bread",
+    tokens: [
+      { text: "Je", meaning: "I" },
+      { text: "mange", meaning: "eat" },
+      { text: "du pain", meaning: "(some) bread" },
+    ],
+  },
+  {
+    id: "fr-s-please",
+    text: "Un café, s'il vous plaît.",
+    meaning: "A coffee, please.",
+    illustration: "coffee",
+    tokens: [
+      { text: "Un café", meaning: "a coffee" },
+      { text: "s'il vous plaît", meaning: "please (polite)" },
+    ],
+  },
+];
+
+export const frFood: Lesson = {
+  id: "fr-a1-food-1",
+  title: "Drinks and food",
+  summary: "Water, tea, coffee and a few basics, then your first full sentences.",
+  minutes: 9,
+  xp: 15,
+  status: "draft",
+  vocab: foodVocab,
+  exercises: [
+    {
+      id: "f1",
+      type: "image_to_word",
+      instruction: "Which word matches the picture?",
+      image: "water",
+      options: [{ text: "le thé" }, { text: "le pain" }, { text: "l'eau" }, { text: "la pomme" }],
+      answer: 2,
+    },
+    {
+      id: "f2",
+      type: "word_to_image",
+      instruction: "Choose the picture that matches.",
+      word: { text: "le café", meaning: "Coffee" },
+      options: [
+        { illustration: "tea", label: "A cup of tea" },
+        { illustration: "coffee", label: "A mug of coffee" },
+        { illustration: "water", label: "A glass of water" },
+        { illustration: "bread", label: "A loaf of bread" },
+      ],
+      answer: 1,
+    },
+    {
+      id: "f3",
+      type: "listening",
+      instruction: "Listen, then choose what you heard.",
+      audio: { text: "la pomme", meaning: "Apple" },
+      options: [{ text: "Bread" }, { text: "Rice" }, { text: "Apple" }, { text: "Water" }],
+      answer: 2,
+    },
+    {
+      id: "f4",
+      type: "multiple_choice",
+      instruction: "Choose the correct word.",
+      question: "Which word means “bread”?",
+      options: [{ text: "le riz" }, { text: "le pain" }, { text: "la pomme" }, { text: "le thé" }],
+      answer: 1,
+    },
+    {
+      id: "f5",
+      type: "fill_blank",
+      instruction: "Complete the sentence.",
+      before: "Je ",
+      after: " de l'eau.",
+      translation: "I drink water.",
+      options: [{ text: "mange" }, { text: "bois" }, { text: "pain" }],
+      answer: 1,
+      explanation: "Bois means “drink” (from boire). Mange means “eat”.",
+    },
+    {
+      id: "f6",
+      type: "arrange",
+      instruction: "Put the words in order.",
+      translation: "I would like a coffee.",
+      tokens: [{ text: "Je" }, { text: "voudrais" }, { text: "un" }, { text: "café" }],
+      explanation: "Je voudrais… (I would like…) is the polite way to order.",
+    },
+    {
+      id: "f7",
+      type: "translate",
+      instruction: "Type this in English.",
+      source: { text: "Je mange du pain.", meaning: "I eat bread." },
+      accepted: ["i eat bread", "i am eating bread", "im eating bread", "i eat some bread", "i am eating some bread", "im eating some bread"],
+      explanation: "French uses one present tense for both “I eat” and “I am eating”.",
+    },
+    {
+      id: "f8",
+      type: "sentence_build",
+      instruction: "Build the English meaning.",
+      source: { text: "Un café, s'il vous plaît.", meaning: "A coffee, please." },
+      answer: ["A", "coffee", "please"],
+      distractors: ["tea", "thank", "you", "water"],
+    },
+    {
+      id: "f9",
+      type: "pronunciation",
+      instruction: "Listen, then say it out loud.",
+      target: { text: "Un café, s'il vous plaît.", meaning: "A coffee, please." },
+    },
+    {
+      id: "f10",
+      type: "conversation",
+      instruction: "Order at the café.",
+      scene: "A café counter in Paris.",
+      turns: [
+        { speaker: "them", line: { text: "Bonjour ! Qu'est-ce que vous désirez ?", meaning: "Hello! What would you like?" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "Au revoir !", meaning: "Goodbye!" },
+            { text: "Un café, s'il vous plaît.", meaning: "A coffee, please." },
+            { text: "Bonsoir !", meaning: "Good evening!" },
+          ],
+          answer: 1,
+        },
+        { speaker: "them", line: { text: "Voilà !", meaning: "Here you are!" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "Merci !", meaning: "Thank you!" },
+            { text: "Pardon.", meaning: "Sorry." },
+            { text: "Du pain ?", meaning: "Bread?" },
+          ],
+          answer: 0,
+        },
+      ],
+    },
+    {
+      id: "f11",
+      type: "audio_comprehension",
+      instruction: "Listen to the customer, then answer.",
+      audio: { text: "Un thé et du pain, s'il vous plaît.", meaning: "A tea and some bread, please." },
+      question: "What does the customer order?",
+      options: [{ text: "Tea and bread" }, { text: "Coffee and bread" }, { text: "Water and an apple" }, { text: "Tea and rice" }],
+      answer: 0,
+      explanation: "Un thé = a tea, du pain = some bread.",
+    },
+    {
+      id: "f12",
+      type: "flashcards",
+      instruction: "Review: tap a card to turn it over.",
+      cards: foodVocab.slice(0, 6).map((v) => v.id),
+    },
+  ],
+};

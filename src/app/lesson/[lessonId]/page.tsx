@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LessonPlayer } from "@/components/lesson/LessonPlayer";
-import { allLessons, findLesson, getLanguage, nextLesson } from "@/content";
+import { Loader } from "@/components/lv/bits";
+import { allLessons, allModeLessons, findLesson, getLanguage, nextLesson } from "@/content";
 
 export function generateStaticParams() {
-  return allLessons().map(({ lesson }) => ({ lessonId: lesson.id }));
+  return [...allLessons(), ...allModeLessons()].map(({ lesson }) => ({ lessonId: lesson.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/lesson/[lessonId]">): Promise<Metadata> {
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: PageProps<"/lesson/[lessonId]
 
 export default function LessonPage({ params }: PageProps<"/lesson/[lessonId]">) {
   return (
-    <Suspense fallback={<div className="mx-auto mt-24 h-72 max-w-3xl animate-pulse rounded-card bg-surface-2" />}>
+    <Suspense fallback={<Loader />}>
       <LessonLoader params={params} />
     </Suspense>
   );
@@ -32,7 +33,7 @@ async function LessonLoader({ params }: Pick<PageProps<"/lesson/[lessonId]">, "p
     <LessonPlayer
       lesson={found.lesson}
       language={language}
-      exitHref={`/learn/${language.code}`}
+      exitHref={found.mode ? `/modes/${found.mode}#${language.code}` : `/learn/${language.code}`}
       next={n ? { id: n.lesson.id, title: n.lesson.title } : null}
     />
   );

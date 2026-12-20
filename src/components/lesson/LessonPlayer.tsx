@@ -2,90 +2,86 @@
 
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { X, CheckCircle2, XCircle, Sparkles, RotateCcw } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { RotateCcw } from "lucide-react";
 import type { Exercise, Language, Lesson, VocabItem } from "@/content/types";
-import { Button } from "@/components/ui/Button";
-import { ProgressBar } from "@/components/ui/primitives";
-import { Mascot } from "@/components/mascot/Mascot";
+import { WORLDS, worldStyle } from "@/content/worlds";
 import { IntroCard } from "./IntroCard";
 import { CompletionScreen } from "./CompletionScreen";
 import type { Result } from "@/components/exercises/shared";
 import { AudioComprehension, FillBlank, ImageToWord, Listening, MultipleChoice, WordToImage } from "@/components/exercises/ChoiceExercises";
 import { Arrange, SentenceBuild, Translate } from "@/components/exercises/BuildExercises";
 import { Conversation, Flashcards, Pronunciation } from "@/components/exercises/PracticeExercises";
-import { cn } from "@/lib/utils";
 import { shuffleForRetry } from "@/lib/shuffle-exercise";
 
 type Step = ({ kind: "intro"; item: VocabItem } | { kind: "exercise"; ex: Exercise }) & { attempt: number };
-
 type Common = { lesson: Lesson; language: Language; locked: boolean; submit: (r: Result) => void };
+
+const PRAISE = ["Nice!", "Brilliant!", "Spot on!", "You got it!", "Excellent!", "Perfect!"];
 
 function renderExercise(ex: Exercise, p: Common) {
   switch (ex.type) {
-    case "image_to_word": return <ImageToWord key={ex.id} ex={ex} {...p} />;
-    case "word_to_image": return <WordToImage key={ex.id} ex={ex} {...p} />;
-    case "multiple_choice": return <MultipleChoice key={ex.id} ex={ex} {...p} />;
-    case "fill_blank": return <FillBlank key={ex.id} ex={ex} {...p} />;
-    case "translate": return <Translate key={ex.id} ex={ex} {...p} />;
-    case "arrange": return <Arrange key={ex.id} ex={ex} {...p} />;
-    case "listening": return <Listening key={ex.id} ex={ex} {...p} />;
-    case "pronunciation": return <Pronunciation key={ex.id} ex={ex} {...p} />;
-    case "flashcards": return <Flashcards key={ex.id} ex={ex} {...p} />;
-    case "sentence_build": return <SentenceBuild key={ex.id} ex={ex} {...p} />;
-    case "conversation": return <Conversation key={ex.id} ex={ex} {...p} />;
-    case "audio_comprehension": return <AudioComprehension key={ex.id} ex={ex} {...p} />;
+    case "image_to_word": return <ImageToWord ex={ex} {...p} />;
+    case "word_to_image": return <WordToImage ex={ex} {...p} />;
+    case "multiple_choice": return <MultipleChoice ex={ex} {...p} />;
+    case "fill_blank": return <FillBlank ex={ex} {...p} />;
+    case "translate": return <Translate ex={ex} {...p} />;
+    case "arrange": return <Arrange ex={ex} {...p} />;
+    case "listening": return <Listening ex={ex} {...p} />;
+    case "pronunciation": return <Pronunciation ex={ex} {...p} />;
+    case "flashcards": return <Flashcards ex={ex} {...p} />;
+    case "sentence_build": return <SentenceBuild ex={ex} {...p} />;
+    case "conversation": return <Conversation ex={ex} {...p} />;
+    case "audio_comprehension": return <AudioComprehension ex={ex} {...p} />;
   }
 }
 
-export function LessonPlayer({
-  lesson,
-  language,
-  exitHref,
-  next,
-}: {
-  lesson: Lesson;
-  language: Language;
-  exitHref: string;
-  next: { id: string; title: string } | null;
-}) {
-  // The queue starts with every intro and exercise. A wrong answer puts that exercise
-  // back at the end, so the lesson only ends once every question is answered correctly.
+export function LessonPlayer({ lesson, language, exitHref, next }: { lesson: Lesson; language: Language; exitHref: string; next: { id: string; title: string } | null }) {
+  // A wrong answer puts the exercise back at the end of the queue (answers reshuffled),
+  // so the lesson only ends once every question is answered correctly.
   const [queue, setQueue] = useState<Step[]>(() => [
-    ...lesson.vocab.map((item) => ({ kind: "intro" as const, item, attempt: 1 })),
+    ...(lesson.skipIntro ? [] : lesson.vocab).map((item) => ({ kind: "intro" as const, item, attempt: 1 })),
     ...lesson.exercises.map((ex) => ({ kind: "exercise" as const, ex, attempt: 1 })),
   ]);
-  const total = lesson.vocab.length + lesson.exercises.length;
+  const total = (lesson.skipIntro ? 0 : lesson.vocab.length) + lesson.exercises.length;
   const [index, setIndex] = useState(0);
   const [cleared, setCleared] = useState(0);
-  const [result, setResult] = useState<Result | null>(null);
+  const [result, setResult] = useState<(Result & { praise: string }) | null>(null);
   const [firstTry, setFirstTry] = useState<Record<string, Result["outcome"]>>({});
   const [retried, setRetried] = useState(0);
+  const [combo, setCombo] = useState(0);
   const [startedAt] = useState(() => Date.now());
   const [finishedAt, setFinishedAt] = useState<number | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // The step that may still advance. The outgoing step stays on screen (and clickable)
+  // during its exit animation, so a second click must not skip the next question.
+  const liveIndex = useRef(0);
 
   const step = queue[index];
   const done = index >= queue.length;
 
-  // Move focus to the new step's heading for keyboard and screen-reader users.
   useEffect(() => {
-    headingRef.current?.focus();
+    headingRef.current?.focus({ preventScroll: true });
   }, [index]);
 
   function submit(r: Result) {
-    setResult(r);
+    if (result) return;
+    setResult({ ...r, praise: PRAISE[(index * 7 + cleared) % PRAISE.length] });
+    if (r.outcome === "correct") setCombo((c) => c + 1);
+    if (r.outcome === "incorrect") setCombo(0);
     if (step.kind === "exercise" && step.attempt === 1) {
       const id = step.ex.id;
       setFirstTry((f) => ({ ...f, [id]: r.outcome }));
     }
   }
 
-  function advance() {
+  function advance(from: number) {
+    if (from !== liveIndex.current) return;
+    liveIndex.current = from + 1;
     let length = queue.length;
     if (step.kind === "exercise" && result?.outcome === "incorrect") {
       const attempt = step.attempt + 1;
-      const again: Step = { kind: "exercise", ex: shuffleForRetry(step.ex, attempt), attempt };
-      setQueue((q) => [...q, again]);
+      setQueue((q) => [...q, { kind: "exercise", ex: shuffleForRetry(step.ex, attempt), attempt }]);
       setRetried((n) => n + 1);
       length++;
     } else {
@@ -96,14 +92,30 @@ export function LessonPlayer({
     setIndex((i) => i + 1);
   }
 
+  // Enter continues once feedback is showing.
+  const advanceRef = useRef(() => advance(index));
+  useEffect(() => {
+    advanceRef.current = () => advance(index);
+  });
+  useEffect(() => {
+    if (!result) return;
+    const k = (e: KeyboardEvent) => {
+      if (e.key === "Enter" && !(e.target instanceof HTMLButtonElement) && !(e.target instanceof HTMLAnchorElement)) {
+        e.preventDefault();
+        advanceRef.current();
+      }
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, [result]);
+
   if (done) {
     const graded = Object.values(firstTry).filter((o) => o !== "practice");
-    const correct = graded.filter((o) => o === "correct").length;
     return (
       <CompletionScreen
         lesson={lesson}
         language={language}
-        correct={correct}
+        correct={graded.filter((o) => o === "correct").length}
         graded={graded.length}
         retried={retried}
         seconds={Math.round(((finishedAt ?? startedAt) - startedAt) / 1000)}
@@ -116,112 +128,91 @@ export function LessonPlayer({
   const retrying = step.kind === "exercise" && step.attempt > 1;
   const toFix = queue.slice(index).filter((s) => s.attempt > 1).length;
   const isLast = index + 1 >= queue.length && result?.outcome !== "incorrect";
+  const progress = ((cleared + (result && result.outcome !== "incorrect" ? 1 : 0)) / total) * 100;
+  const title = step.kind === "intro" ? (step.item.tokens?.length ? "New sentence" : "New word") : step.ex.instruction;
+  const nextIsIntro = queue[index + 1]?.kind === "intro";
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 border-b border-border bg-bg/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-3xl items-center gap-4 px-5">
-          <Link href={exitHref} aria-label="Leave lesson" className="grid h-9 w-9 place-items-center rounded-[10px] text-muted hover:bg-surface-2 hover:text-text">
-            <X size={20} />
-          </Link>
-          <ProgressBar value={cleared / total} label="Lesson progress" className="h-2" />
-          <span className="shrink-0 text-sm tabular-nums text-muted">
-            {cleared}/{total}
-          </span>
+    <div className="lesson" style={worldStyle(language.code)}>
+      <header className="lesson-top">
+        <Link href={exitHref} className="close" aria-label="Leave lesson">
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
+          </svg>
+        </Link>
+        <div className="lesson-bar" role="progressbar" aria-label="Lesson progress" aria-valuemin={0} aria-valuemax={total} aria-valuenow={cleared}>
+          <motion.i animate={{ width: `${progress}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
         </div>
+        <span className="lesson-count">
+          {cleared}/{total}
+        </span>
+        <AnimatePresence>
+          {combo >= 2 && (
+            <motion.span key={combo} className="combo" initial={{ scale: 0.4, rotate: -20 }} animate={{ scale: 1, rotate: 0 }} exit={{ scale: 0, opacity: 0 }}>
+              {combo}× combo
+            </motion.span>
+          )}
+        </AnimatePresence>
       </header>
+      <div className="lesson-head">
+        <span>{WORLDS[language.code].world}</span> · <span>{lesson.title}</span>
+      </div>
 
-      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-5 pb-48 pt-8">
-        {retrying && (
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-danger-soft px-3 py-1 text-sm font-medium text-danger">
-            <RotateCcw size={14} aria-hidden /> Let&apos;s try this one again
-            {toFix > 1 && <span className="font-normal">· {toFix} left to fix</span>}
-          </p>
-        )}
-        <h1 ref={headingRef} tabIndex={-1} className="mb-6 text-xl font-semibold outline-none sm:text-2xl">
-          {step.kind === "intro" ? lesson.title : step.ex.instruction}
-        </h1>
-        {step.kind === "intro" ? (
-          <IntroCard key={step.item.id} item={step.item} language={language} />
-        ) : (
-          <Fragment key={`${step.ex.id}-${step.attempt}`}>{renderExercise(step.ex, { lesson, language, locked: !!result, submit })}</Fragment>
-        )}
+      <main id="main" className="lesson-stage">
+        <AnimatePresence mode="wait">
+          <motion.div key={index} className="step" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.3 }}>
+            {retrying && (
+              <p className="retry-tag">
+                <RotateCcw size={14} aria-hidden /> Let&apos;s try this one again
+                {toFix > 1 && <span style={{ fontWeight: 500 }}>· {toFix} left to fix</span>}
+              </p>
+            )}
+            <h1 ref={headingRef} tabIndex={-1} className="step-title">
+              {title}
+            </h1>
+            {step.kind === "intro" ? (
+              <IntroCard key={step.item.id} item={step.item} language={language} onDone={() => advance(index)} last={!nextIsIntro} />
+            ) : (
+              <Fragment key={`${step.ex.id}-${step.attempt}`}>{renderExercise(step.ex, { lesson, language, locked: !!result, submit })}</Fragment>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
-      {/* Bottom bar: continue for intros, feedback after an answer. */}
-      {(step.kind === "intro" || result) && (
-        <div
-          className={cn(
-            "fixed inset-x-0 bottom-0 z-20 border-t pb-[env(safe-area-inset-bottom)]",
-            !result && "border-border bg-bg",
-            result?.outcome === "correct" && "border-success/40 bg-success-soft",
-            result?.outcome === "incorrect" && "border-danger/40 bg-danger-soft",
-            result?.outcome === "practice" && "border-border bg-surface-2",
-          )}
-        >
-          <div className="anim-rise mx-auto flex max-w-3xl flex-col gap-4 px-5 py-5 sm:flex-row sm:items-center">
-            {result && <Feedback result={result} explanation={step.kind === "exercise" ? step.ex.explanation : undefined} />}
-            <Button size="lg" className="w-full sm:ml-auto sm:w-auto sm:min-w-40" onClick={advance} autoFocus>
-              {isLast ? "Finish" : result?.outcome === "incorrect" ? "Continue, try again later" : "Continue"}
-            </Button>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
-function Feedback({ result, explanation }: { result: Result; explanation?: string }) {
-  const { outcome } = result;
-  return (
-    <div className="flex flex-1 items-start gap-3" role="status" aria-live="assertive">
-      {outcome === "correct" ? (
-        <Mascot mood="happy" size={52} className="hidden shrink-0 sm:block" />
-      ) : outcome === "incorrect" ? (
-        <Mascot mood="encouraging" size={52} className="hidden shrink-0 sm:block" />
-      ) : (
-        <Mascot mood="idle" size={52} className="hidden shrink-0 sm:block" />
-      )}
-      <div className="min-w-0">
-        <p
-          className={cn(
-            "flex items-center gap-1.5 text-lg font-semibold",
-            outcome === "correct" && "text-success",
-            outcome === "incorrect" && "text-danger",
-          )}
-        >
-          {outcome === "correct" && (
-            <>
-              <CheckCircle2 size={20} aria-hidden /> Correct
-            </>
-          )}
-          {outcome === "incorrect" && (
-            <>
-              <XCircle size={20} aria-hidden /> Not quite
-            </>
-          )}
-          {outcome === "practice" && (
-            <>
-              <Sparkles size={18} aria-hidden /> Good practice
-            </>
-          )}
-        </p>
-        {result.solution && (
-          <p className="mt-0.5 text-sm">
-            Correct answer: <span className="font-semibold">{result.solution}</span>
-          </p>
+      <AnimatePresence>
+        {result && (
+          <motion.div
+            className={`feedback ${result.outcome === "correct" ? "ok" : result.outcome === "incorrect" ? "no" : "practice"}`}
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            exit={{ y: "100%" }}
+            transition={{ type: "spring", stiffness: 260, damping: 28 }}
+          >
+            <div className="feedback-in" role="status" aria-live="assertive">
+              <motion.span className="fb-icon" initial={{ scale: 0, rotate: -90 }} animate={{ scale: 1, rotate: 0 }} transition={{ delay: 0.1, type: "spring" }} aria-hidden>
+                {result.outcome === "correct" ? "✓" : result.outcome === "incorrect" ? "✗" : "★"}
+              </motion.span>
+              <div className="fb-text">
+                <strong>{result.outcome === "correct" ? result.praise : result.outcome === "incorrect" ? "Not quite" : "Good practice"}</strong>
+                {result.solution && <span>Correct answer: {result.solution}</span>}
+                {result.note && <span className="muted">{result.note}</span>}
+                {step.kind === "exercise" && step.ex.explanation && result.outcome !== "practice" && <span className="muted">{step.ex.explanation}</span>}
+                {result.outcome === "incorrect" && (
+                  <>
+                    <span className="muted">
+                      <b>You&apos;ll get this question again before the lesson ends.</b>
+                    </span>
+                    <Link href="/assistant">Ask the assistant why</Link>
+                  </>
+                )}
+              </div>
+              <button type="button" className="btn btn-lg" onClick={() => advance(index)} autoFocus>
+                {isLast ? "Finish" : result.outcome === "incorrect" ? "Continue, try again later" : "Continue"}
+              </button>
+            </div>
+          </motion.div>
         )}
-        {result.note && <p className="mt-0.5 text-sm text-muted">{result.note}</p>}
-        {explanation && outcome !== "practice" && <p className="mt-1 text-sm text-muted">{explanation}</p>}
-        {outcome === "incorrect" && (
-          <p className="mt-1 text-sm font-medium">You&apos;ll get this question again before the lesson ends.</p>
-        )}
-        {outcome === "incorrect" && (
-          <Link href="/assistant" className="mt-1 inline-block text-sm font-semibold text-accent-ink hover:underline">
-            Ask the assistant why
-          </Link>
-        )}
-      </div>
+      </AnimatePresence>
     </div>
   );
 }

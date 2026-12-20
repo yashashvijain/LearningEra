@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthCard } from "@/components/forms/AuthCard";
@@ -5,7 +6,7 @@ import { LoginForm } from "@/components/forms/AuthForms";
 
 export const metadata: Metadata = { title: "Log in" };
 
-export default function LoginPage() {
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <AuthCard
       title="Welcome back"
@@ -20,7 +21,15 @@ export default function LoginPage() {
         </>
       }
     >
-      <LoginForm />
+      <Suspense fallback={<LoginForm />}>
+        <LoginWithParams searchParams={searchParams} />
+      </Suspense>
     </AuthCard>
   );
+}
+
+async function LoginWithParams({ searchParams }: Pick<PageProps<"/login">, "searchParams">) {
+  const q = await searchParams;
+  const next = typeof q.next === "string" ? q.next : undefined;
+  return <LoginForm next={next} linkError={q.error === "link"} />;
 }

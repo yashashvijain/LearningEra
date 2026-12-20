@@ -38,12 +38,13 @@ export type Exercise =
   | (Base & { type: "word_to_image"; word: Phrase; options: { illustration: string; label: string }[]; answer: number })
   | (Base & { type: "multiple_choice"; question: string; options: Choice[]; answer: number })
   | (Base & { type: "fill_blank"; before: string; after: string; translation: string; options: Choice[]; answer: number })
-  | (Base & { type: "translate"; source: Phrase; accepted: string[] })
+  /** listenOnly: the sentence is heard, not shown, and typed back (used for English). */
+  | (Base & { type: "translate"; source: Phrase; accepted: string[]; listenOnly?: boolean })
   | (Base & { type: "arrange"; translation: string; tokens: Choice[] })
   | (Base & { type: "listening"; audio: Phrase; options: Choice[]; answer: number })
   | (Base & { type: "pronunciation"; target: Phrase })
   | (Base & { type: "flashcards"; cards: string[] /* vocab ids */ })
-  | (Base & { type: "sentence_build"; source: Phrase; answer: string[]; distractors: string[] })
+  | (Base & { type: "sentence_build"; source: Phrase; answer: string[]; distractors: string[]; listenOnly?: boolean })
   | (Base & {
       type: "conversation";
       scene: string;
@@ -65,6 +66,8 @@ export type Lesson = {
   status: "reviewed" | "draft";
   vocab: VocabItem[];
   exercises: Exercise[];
+  /** Start with the exercises, without the "New word" cards (used by learning modes). */
+  skipIntro?: boolean;
 };
 
 /** A lesson slot in the programme; `content` is present once it's written. */

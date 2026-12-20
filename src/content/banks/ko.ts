@@ -1,0 +1,207 @@
+/* Korean practice bank for the learning modes. Polite 해요체. Status: draft, awaiting native review. */
+import type { Bank } from "./types";
+
+export const koBank: Bank = {
+  sep: " ",
+  sentences: [
+    {
+      id: "ko-m-drink-water",
+      text: "저는 물을 마셔요.",
+      romanization: "Jeoneun mureul masyeoyo.",
+      meaning: "I drink water.",
+      illustration: "drink",
+      tokens: [
+        { text: "저는", romanization: "jeoneun" },
+        { text: "물을", romanization: "mureul" },
+        { text: "마셔요", romanization: "masyeoyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "먹어요", romanization: "meogeoyo" },
+        { text: "죄송합니다", romanization: "joesonghamnida" },
+      ],
+      english: ["I", "drink", "water"],
+      extra: ["eat", "bread", "tea"],
+      accepted: ["i drink water", "i am drinking water", "im drinking water", "i drink some water"],
+    },
+    {
+      id: "ko-m-eat-bread",
+      text: "저는 빵을 먹어요.",
+      romanization: "Jeoneun ppangeul meogeoyo.",
+      meaning: "I eat bread.",
+      illustration: "bread",
+      tokens: [
+        { text: "저는", romanization: "jeoneun" },
+        { text: "빵을", romanization: "ppangeul" },
+        { text: "먹어요", romanization: "meogeoyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "마셔요", romanization: "masyeoyo" },
+        { text: "죄송합니다", romanization: "joesonghamnida" },
+      ],
+      english: ["I", "eat", "bread"],
+      extra: ["drink", "water", "coffee"],
+      accepted: ["i eat bread", "i am eating bread", "im eating bread", "i eat some bread"],
+    },
+    {
+      id: "ko-m-coffee-please",
+      text: "커피 한 잔 주세요.",
+      romanization: "Keopi han jan juseyo.",
+      meaning: "A cup of coffee, please.",
+      illustration: "coffee",
+      tokens: [
+        { text: "커피", romanization: "keopi" },
+        { text: "한 잔", romanization: "han jan" },
+        { text: "주세요", romanization: "juseyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "먹어요", romanization: "meogeoyo" },
+        { text: "감사합니다", romanization: "gamsahamnida" },
+      ],
+      english: ["A", "cup", "of", "coffee", "please"],
+      extra: ["tea", "thank", "you"],
+      accepted: ["a cup of coffee please", "one cup of coffee please", "a coffee please", "coffee please", "one coffee please"],
+    },
+    {
+      id: "ko-m-drink-tea",
+      text: "저는 차를 마셔요.",
+      romanization: "Jeoneun chareul masyeoyo.",
+      meaning: "I drink tea.",
+      illustration: "tea",
+      tokens: [
+        { text: "저는", romanization: "jeoneun" },
+        { text: "차를", romanization: "chareul" },
+        { text: "마셔요", romanization: "masyeoyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "먹어요", romanization: "meogeoyo" },
+        { text: "안녕하세요", romanization: "annyeonghaseyo" },
+      ],
+      english: ["I", "drink", "tea"],
+      extra: ["eat", "coffee", "bread"],
+      accepted: ["i drink tea", "i am drinking tea", "im drinking tea", "i drink some tea"],
+    },
+    {
+      id: "ko-m-eat-apple",
+      text: "저는 사과를 먹어요.",
+      romanization: "Jeoneun sagwareul meogeoyo.",
+      meaning: "I eat an apple.",
+      illustration: "apple",
+      tokens: [
+        { text: "저는", romanization: "jeoneun" },
+        { text: "사과를", romanization: "sagwareul" },
+        { text: "먹어요", romanization: "meogeoyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "마셔요", romanization: "masyeoyo" },
+        { text: "안녕하세요", romanization: "annyeonghaseyo" },
+      ],
+      english: ["I", "eat", "an", "apple"],
+      extra: ["drink", "water", "tea"],
+      accepted: ["i eat an apple", "i eat apples", "i am eating an apple", "im eating an apple", "i eat apple"],
+    },
+    {
+      id: "ko-m-hello-water",
+      text: "안녕하세요, 물 주세요.",
+      romanization: "Annyeonghaseyo, mul juseyo.",
+      meaning: "Hello, water please.",
+      illustration: "water",
+      tokens: [
+        { text: "안녕하세요,", romanization: "annyeonghaseyo" },
+        { text: "물", romanization: "mul" },
+        { text: "주세요", romanization: "juseyo" },
+      ],
+      blank: 2,
+      wrong: [
+        { text: "먹어요", romanization: "meogeoyo" },
+        { text: "죄송합니다", romanization: "joesonghamnida" },
+      ],
+      english: ["Hello", "water", "please"],
+      extra: ["coffee", "thank", "you"],
+      accepted: ["hello water please", "hello some water please", "hello a water please", "hi water please"],
+    },
+  ],
+  conversations: [
+    {
+      id: "c3",
+      type: "conversation",
+      instruction: "Reply in the conversation.",
+      scene: "Your neighbour, late in the evening.",
+      turns: [
+        { speaker: "them", line: { text: "안녕하세요!", romanization: "Annyeonghaseyo!", meaning: "Hello!" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "안녕하세요!", romanization: "Annyeonghaseyo!", meaning: "Hello!" },
+            { text: "빵을 먹어요.", romanization: "Ppangeul meogeoyo.", meaning: "I eat bread." },
+            { text: "커피 주세요.", romanization: "Keopi juseyo.", meaning: "Coffee, please." },
+          ],
+          answer: 0,
+        },
+        { speaker: "them", line: { text: "안녕히 주무세요.", romanization: "Annyeonghi jumuseyo.", meaning: "Good night." } },
+        {
+          speaker: "you",
+          options: [
+            { text: "어서 오세요.", romanization: "Eoseo oseyo.", meaning: "Welcome! (said by shop staff)" },
+            { text: "안녕히 주무세요.", romanization: "Annyeonghi jumuseyo.", meaning: "Good night." },
+            { text: "커피 주세요.", romanization: "Keopi juseyo.", meaning: "Coffee, please." },
+          ],
+          answer: 1,
+        },
+      ],
+    },
+    {
+      id: "c4",
+      type: "conversation",
+      instruction: "Buy something at the bakery.",
+      scene: "A bakery in the morning.",
+      turns: [
+        { speaker: "them", line: { text: "어서 오세요.", romanization: "Eoseo oseyo.", meaning: "Welcome!" } },
+        {
+          speaker: "you",
+          options: [
+            { text: "안녕히 주무세요.", romanization: "Annyeonghi jumuseyo.", meaning: "Good night." },
+            { text: "죄송합니다.", romanization: "Joesonghamnida.", meaning: "I'm sorry." },
+            { text: "빵 주세요.", romanization: "Ppang juseyo.", meaning: "Bread, please." },
+          ],
+          answer: 2,
+        },
+        { speaker: "them", line: { text: "여기 있습니다.", romanization: "Yeogi itseumnida.", meaning: "Here you are." } },
+        {
+          speaker: "you",
+          options: [
+            { text: "감사합니다.", romanization: "Gamsahamnida.", meaning: "Thank you." },
+            { text: "어서 오세요.", romanization: "Eoseo oseyo.", meaning: "Welcome!" },
+            { text: "저는 물을 마셔요.", romanization: "Jeoneun mureul masyeoyo.", meaning: "I drink water." },
+          ],
+          answer: 0,
+        },
+      ],
+    },
+  ],
+  comprehension: [
+    {
+      id: "a3",
+      type: "audio_comprehension",
+      instruction: "Listen to the customer, then answer.",
+      audio: { text: "물하고 사과 주세요.", romanization: "Mulhago sagwa juseyo.", meaning: "Water and an apple, please." },
+      question: "What does the customer order?",
+      options: [{ text: "Water and an apple" }, { text: "Tea and bread" }, { text: "Coffee and rice" }],
+      answer: 0,
+      explanation: "하고 (hago) means “and”: 물하고 사과 = water and an apple.",
+    },
+    {
+      id: "a4",
+      type: "audio_comprehension",
+      instruction: "Listen to the speaker, then answer.",
+      audio: { text: "안녕하세요! 저는 커피를 마셔요.", romanization: "Annyeonghaseyo! Jeoneun keopireul masyeoyo.", meaning: "Hello! I drink coffee." },
+      question: "What is the speaker drinking?",
+      options: [{ text: "Tea" }, { text: "Coffee" }, { text: "Water" }],
+      answer: 1,
+    },
+  ],
+};

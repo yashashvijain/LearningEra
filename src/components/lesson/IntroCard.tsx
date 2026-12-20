@@ -1,63 +1,87 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import type { Language, VocabItem } from "@/content/types";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { SpeakButton } from "@/components/audio/SpeakButton";
 import { speak } from "@/lib/speech";
 
-/** Presents one new word or sentence: picture, script, reading, meaning, audio. */
-export function IntroCard({ item, language }: { item: VocabItem; language: Language }) {
+/** A Lingoverse story card for one new word or sentence: tap to flip, hear it, then continue. */
+export function IntroCard({ item, language, onDone, last }: { item: VocabItem; language: Language; onDone: () => void; last: boolean }) {
+  const [flipped, setFlipped] = useState(false);
   const isSentence = !!item.tokens?.length;
+
+  useEffect(() => {
+    const t = setTimeout(() => void speak(item.text, language.ttsLocale, 0.95), 300);
+    return () => clearTimeout(t);
+  }, [item.text, language.ttsLocale]);
+
   return (
-    <div className="anim-rise space-y-6">
-      <p className="text-xs font-semibold uppercase tracking-wide text-accent-ink">{isSentence ? "New sentence" : "New word"}</p>
-      <div className="grid gap-6 rounded-card border border-border bg-surface p-6 sm:grid-cols-[auto_1fr] sm:items-center sm:p-8">
-        <Illustration name={item.illustration} size={150} label={item.meaning} className="mx-auto" />
-        <div className="text-center sm:text-left">
-          <p lang={language.code} className={isSentence ? "text-3xl font-semibold leading-snug" : "text-5xl font-semibold"}>
-            {item.text}
-          </p>
-          {item.reading && (
-            <p lang={language.code} className="mt-2 text-muted">
-              {item.reading}
-            </p>
-          )}
-          {item.romanization && <p className="mt-1 text-lg">{item.romanization}</p>}
-          <p className="mt-3 text-lg text-muted">{item.meaning}</p>
-          <div className="mt-5 flex items-center justify-center gap-2 sm:justify-start">
-            <SpeakButton text={item.text} locale={language.ttsLocale} label="Play pronunciation" size="lg" />
-            <SpeakButton text={item.text} locale={language.ttsLocale} label="Play slowly" slow />
-          </div>
-        </div>
+    <div>
+      <p className="step-hint">Tap the card to flip it.</p>
+      <div className="card-stage">
+        <motion.div className="flip-wrap" initial={{ x: 160, opacity: 0, rotate: 8 }} animate={{ x: 0, opacity: 1, rotate: 0 }} transition={{ type: "spring", stiffness: 220, damping: 24 }}>
+          <motion.button
+            type="button"
+            className="flip"
+            animate={{ rotateY: flipped ? 180 : 0 }}
+            transition={{ type: "spring", stiffness: 160, damping: 18 }}
+            onClick={() => setFlipped((f) => !f)}
+            aria-label={flipped ? "Show the front of the card" : `Flip the card to see what ${item.text} means`}
+          >
+            <span className="face front">
+              <span className="pic-chip">
+                <Illustration name={item.illustration} size={isSentence ? 64 : 84} label={item.meaning} />
+              </span>
+              <b lang={language.code} className={isSentence || item.text.length > 4 ? "long" : undefined}>
+                {item.text}
+              </b>
+            </span>
+            <span className="face back">
+              {item.reading && (
+                <small lang={language.code} className="cjk">
+                  {item.reading}
+                </small>
+              )}
+              {item.romanization && <b>{item.romanization}</b>}
+              <em>{item.meaning}</em>
+            </span>
+          </motion.button>
+        </motion.div>
+      </div>
+
+      <div className="card-controls">
+        <SpeakButton text={item.text} locale={language.ttsLocale} label="Play pronunciation" />
+        <SpeakButton text={item.text} locale={language.ttsLocale} label="Play slowly" slow />
+        <button type="button" className="btn" onClick={onDone} autoFocus>
+          {last ? "Start practising" : "Next"}
+        </button>
       </div>
 
       {item.tokens && (
-        <div>
-          <p className="text-sm font-semibold">Word by word</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {item.tokens.map((t, i) => (
-              <li key={i}>
-                <button
-                  type="button"
-                  onClick={() => speak(t.text, language.ttsLocale, 0.8)}
-                  className="rounded-[10px] border border-border bg-surface px-3 py-2 text-left hover:border-border-strong"
-                  aria-label={`Play ${t.romanization ?? t.text}${t.meaning ? `, ${t.meaning}` : ""}`}
-                >
-                  <span lang={language.code} className="block text-lg font-medium">
-                    {t.text}
-                  </span>
-                  <span className="block text-xs text-muted">
-                    {t.romanization}
-                    {t.meaning && ` · ${t.meaning}`}
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ul>
+        <div className="tokens" aria-label="Word by word">
+          {item.tokens.map((t, i) => (
+            <motion.button
+              key={i}
+              type="button"
+              className="token"
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={() => void speak(t.text, language.ttsLocale, 0.8)}
+              aria-label={`Play ${t.romanization ?? t.text}${t.meaning ? `, ${t.meaning}` : ""}`}
+            >
+              <b lang={language.code}>{t.text}</b>
+              <small>
+                {t.romanization}
+                {t.meaning && ` · ${t.meaning}`}
+              </small>
+            </motion.button>
+          ))}
         </div>
       )}
 
-      {item.note && <p className="rounded-[10px] bg-surface-2 px-4 py-3 text-sm text-muted">{item.note}</p>}
+      {item.note && <p className="tip">{item.note}</p>}
     </div>
   );
 }

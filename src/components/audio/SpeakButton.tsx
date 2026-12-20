@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import { Snail, Volume2 } from "lucide-react";
 import { speak } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
-/** Plays text with the device voice. `slow` plays at 0.6× speed. */
+/** Plays text with the device voice (Lingoverse speaker button). `slow` plays at 0.6× speed. */
 export function SpeakButton({
   text,
   locale,
@@ -24,29 +25,26 @@ export function SpeakButton({
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
   const Icon = slow ? Snail : Volume2;
-  const s = { sm: "h-8 w-8", md: "h-10 w-10", lg: "h-14 w-14" }[size];
 
-  async function play() {
+  async function play(e: React.MouseEvent) {
+    e.stopPropagation();
     setPlaying(true);
-    const ok = await speak(text, locale, slow ? 0.6 : 1);
+    const ok = await speak(text, locale, slow ? 0.6 : 0.95);
     setPlaying(false);
     setFailed(!ok);
   }
 
   return (
-    <button
+    <motion.button
       type="button"
       onClick={play}
+      whileTap={{ scale: 0.9 }}
       aria-label={label}
       title={failed ? "No voice available for this language on this device" : label}
-      className={cn(
-        "grid shrink-0 place-items-center rounded-full border transition-colors",
-        playing ? "border-accent-strong bg-accent-soft text-accent-ink" : "border-border-strong bg-surface text-text hover:bg-surface-2",
-        s,
-        className,
-      )}
+      className={cn("speak", size === "lg" && "big", playing && "playing", className)}
     >
-      <Icon size={size === "lg" ? 24 : size === "sm" ? 15 : 18} aria-hidden />
-    </button>
+      <Icon size={size === "lg" ? 40 : size === "sm" ? 16 : 18} aria-hidden />
+      {slow && size !== "lg" && <span>Slow</span>}
+    </motion.button>
   );
 }

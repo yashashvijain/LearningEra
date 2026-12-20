@@ -2,25 +2,20 @@
 
 /* Pronunciation practice, flashcards and conversation practice. */
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Mic, MicOff, Square } from "lucide-react";
 import type { Phrase } from "@/content/types";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { SpeakButton } from "@/components/audio/SpeakButton";
-import { Button } from "@/components/ui/Button";
-import { getRecognition } from "@/lib/speech";
+import { getRecognition, speak } from "@/lib/speech";
 import { similarity } from "@/lib/grading";
-import { cn } from "@/lib/utils";
-import { Prompt, type ExerciseProps } from "./shared";
+import { Bubble, SHAKE, type ExerciseProps } from "./shared";
 
 const noop = () => () => {};
 
 export function Pronunciation({ ex, language, locked, submit }: ExerciseProps<"pronunciation">) {
-  const supported = useSyncExternalStore(
-    noop,
-    () => "SpeechRecognition" in window || "webkitSpeechRecognition" in window,
-    () => false,
-  );
+  const supported = useSyncExternalStore(noop, () => "SpeechRecognition" in window || "webkitSpeechRecognition" in window, () => false);
   const [state, setState] = useState<"idle" | "listening" | "heard" | "error">("idle");
   const [heard, setHeard] = useState("");
   const [error, setError] = useState("");
@@ -36,9 +31,7 @@ export function Pronunciation({ ex, language, locked, submit }: ExerciseProps<"p
     rec.onresult = (e) => {
       const alts = Array.from(e.results[0] as ArrayLike<{ transcript: string }>).map((a) => a.transcript);
       const targets = [ex.target.text, ex.target.reading].filter(Boolean) as string[];
-      const best = alts
-        .map((t) => ({ t, s: Math.max(...targets.map((x) => similarity(t, x))) }))
-        .sort((a, b) => b.s - a.s)[0];
+      const best = alts.map((t) => ({ t, s: Math.max(...targets.map((x) => similarity(t, x))) })).sort((a, b) => b.s - a.s)[0];
       setHeard(best?.t ?? "");
       setTries((n) => n + 1);
       setState("heard");
@@ -58,71 +51,76 @@ export function Pronunciation({ ex, language, locked, submit }: ExerciseProps<"p
     rec.start();
   }
 
+  const listening = state === "listening";
   return (
-    <div className="space-y-6">
-      <Prompt>
-        <div className="flex items-center gap-4">
-          <div className="flex flex-col gap-2">
-            <SpeakButton text={ex.target.text} locale={language.ttsLocale} label="Play the phrase" size="lg" />
-            <SpeakButton text={ex.target.text} locale={language.ttsLocale} label="Play the phrase slowly" slow className="self-center" />
-          </div>
-          <div>
-            <p lang={language.code} className="text-3xl font-semibold">
-              {ex.target.text}
-            </p>
-            {ex.target.romanization && <p className="text-lg text-muted">{ex.target.romanization}</p>}
-            <p className="mt-1 text-sm">{ex.target.meaning}</p>
-          </div>
-        </div>
-      </Prompt>
+    <div>
+      <Bubble>
+        <SpeakButton text={ex.target.text} locale={language.ttsLocale} label="Play the phrase" />
+        <span>
+          <span className="native" lang={language.code}>
+            {ex.target.text}
+          </span>
+          {ex.target.romanization && <span className="romaji">{ex.target.romanization}</span>}
+          <span className="romaji">{ex.target.meaning}</span>
+        </span>
+      </Bubble>
+      <div className="listen-row">
+        <SpeakButton text={ex.target.text} locale={language.ttsLocale} label="Play the phrase slowly" slow />
+      </div>
 
       {!locked && supported && (
-        <div className="flex flex-col items-center gap-3">
-          <button
-            type="button"
-            onClick={() => (state === "listening" ? recRef.current?.stop() : listen())}
-            aria-label={state === "listening" ? "Stop listening" : "Start speaking"}
-            className={cn(
-              "grid h-20 w-20 place-items-center rounded-full border-2 transition-colors",
-              state === "listening" ? "border-danger bg-danger-soft text-danger" : "border-accent-strong bg-accent-soft text-accent-ink hover:bg-accent-soft/70",
-            )}
-          >
-            {state === "listening" ? <Square size={26} /> : <Mic size={30} />}
-          </button>
-          <p className="text-sm text-muted" aria-live="polite">
-            {state === "listening" ? "Listening… say the phrase now." : "Tap the microphone and say the phrase."}
+        <>
+          <div className="listen-orb">
+            {listening &&
+              [0, 1, 2].map((r) => (
+                <motion.span key={r} className="ring" style={{ borderColor: "#e11d48" }} animate={{ scale: [1, 1.9], opacity: [0.5, 0] }} transition={{ repeat: Infinity, duration: 1.6, delay: r * 0.5 }} />
+              ))}
+            <motion.button
+              type="button"
+              className={`mic ${listening ? "on" : ""}`}
+              whileTap={{ scale: 0.9 }}
+              onClick={() => (listening ? recRef.current?.stop() : listen())}
+              aria-label={listening ? "Stop listening" : "Start speaking"}
+            >
+              {listening ? <Square size={34} aria-hidden /> : <Mic size={40} aria-hidden />}
+            </motion.button>
+          </div>
+          <p className="step-hint" aria-live="polite">
+            {listening ? "Listening… say the phrase now." : "Tap the microphone and say the phrase."}
           </p>
           {state === "heard" && (
-            <p className="anim-rise text-center text-sm" aria-live="polite">
-              We heard <span lang={language.code} className="font-semibold">“{heard || "…"}”</span>. Not quite, try again.
-            </p>
+            <motion.p className="step-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} aria-live="polite">
+              We heard{" "}
+              <b lang={language.code} style={{ color: "var(--ink)" }}>
+                “{heard || "…"}”
+              </b>
+              . Not quite, try again.
+            </motion.p>
           )}
           {state === "error" && (
-            <p role="alert" className="text-center text-sm text-danger">
+            <p role="alert" className="error">
               {error}
             </p>
           )}
           <button
             type="button"
+            className="link-btn"
             onClick={() => submit({ outcome: "practice", note: tries ? "Skipped after a few tries. Keep listening and repeating." : "Skipped." })}
-            className="text-sm font-medium text-muted underline-offset-2 hover:text-text hover:underline"
           >
             {tries ? "Continue without a match" : "Skip speaking for now"}
           </button>
-        </div>
+        </>
       )}
 
       {!locked && !supported && (
-        <div className="rounded-card border border-dashed border-border-strong p-5 text-sm">
-          <p className="flex items-center gap-2 font-semibold">
-            <MicOff size={16} aria-hidden /> Speech recognition isn&apos;t available in this browser
+        <div className="notice" style={{ textAlign: "left", marginTop: 18 }}>
+          <p style={{ display: "flex", alignItems: "center", gap: 8, margin: 0 }}>
+            <MicOff size={16} aria-hidden /> <b>Speech recognition isn&apos;t available in this browser</b>
           </p>
-          <p className="mt-1 text-muted">
-            Listen, then say the phrase out loud a few times. Chrome, Edge and Safari can check what you say.
-          </p>
-          <Button variant="secondary" className="mt-4" onClick={() => submit({ outcome: "practice", note: "Practised by listening and repeating." })}>
+          <p style={{ margin: "6px 0 14px" }}>Listen, then say the phrase out loud a few times. Chrome, Edge and Safari can check what you say.</p>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => submit({ outcome: "practice", note: "Practised by listening and repeating." })}>
             I said it out loud
-          </Button>
+          </button>
         </div>
       )}
     </div>
@@ -148,75 +146,95 @@ export function Flashcards({ ex, lesson, language, locked, submit }: ExercisePro
     }
   }
 
-  if (locked || i >= cards.length) {
-    return (
-      <Prompt>
-        <p className="text-center text-muted">Review finished.</p>
-      </Prompt>
-    );
-  }
+  if (locked || i >= cards.length) return <p className="step-hint">Review finished.</p>;
 
+  const long = card.text.length > 6;
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">
-        Card {i + 1} of {cards.length}
-      </p>
-      <div className="flip" data-flipped={flipped}>
-        <button
-          type="button"
-          onClick={() => setFlipped((f) => !f)}
-          aria-label={flipped ? "Show the front of the card" : "Turn the card over"}
-          className="flip-inner relative block h-64 w-full"
-        >
-          <span className="flip-face absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-card border border-border bg-surface p-6">
-            <Illustration name={card.illustration} size={96} />
-            <span lang={language.code} className="text-3xl font-semibold">
-              {card.text}
-            </span>
-          </span>
-          <span className="flip-face flip-back absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-card border border-accent/40 bg-accent-soft p-6">
-            {card.reading && (
-              <span lang={language.code} className="text-muted">
-                {card.reading}
+    <div>
+      <p className="step-hint">Tap the card to flip it.</p>
+      <div className="card-stage">
+        <AnimatePresence mode="popLayout">
+          <motion.div
+            key={i}
+            className="flip-wrap"
+            initial={{ x: 160, opacity: 0, rotate: 8 }}
+            animate={{ x: 0, opacity: 1, rotate: 0 }}
+            exit={{ x: -160, opacity: 0, rotate: -8 }}
+            transition={{ type: "spring", stiffness: 220, damping: 24 }}
+          >
+            <motion.button
+              type="button"
+              className="flip"
+              animate={{ rotateY: flipped ? 180 : 0 }}
+              transition={{ type: "spring", stiffness: 160, damping: 18 }}
+              onClick={() => setFlipped((f) => !f)}
+              aria-label={flipped ? "Show the front of the card" : "Turn the card over"}
+            >
+              <span className="face front">
+                <span className="pic-chip">
+                  <Illustration name={card.illustration} size={72} />
+                </span>
+                <b lang={language.code} className={long ? "long" : undefined}>
+                  {card.text}
+                </b>
               </span>
-            )}
-            <span className="text-xl font-semibold">{card.romanization}</span>
-            <span className="text-lg">{card.meaning}</span>
-          </span>
-        </button>
+              <span className="face back">
+                {card.reading && (
+                  <small lang={language.code} className="cjk">
+                    {card.reading}
+                  </small>
+                )}
+                <b>{card.romanization ?? card.text}</b>
+                <em>{card.meaning}</em>
+              </span>
+            </motion.button>
+          </motion.div>
+        </AnimatePresence>
       </div>
-      <div className="flex items-center justify-between gap-3">
+      <div className="card-controls">
         <SpeakButton text={card.text} locale={language.ttsLocale} label={`Play ${card.romanization ?? card.text}`} />
+        <div className="dots" aria-label={`Card ${i + 1} of ${cards.length}`}>
+          {cards.map((c, n) => (
+            <i key={c.id} className={n === i ? "on" : n < i ? "seen" : ""} />
+          ))}
+        </div>
         {flipped ? (
-          <div className="flex gap-2">
-            <Button variant="secondary" onClick={() => rate(false)}>
+          <>
+            <button type="button" className="btn btn-ghost" onClick={() => rate(false)}>
               Still learning
-            </Button>
-            <Button onClick={() => rate(true)}>I knew it</Button>
-          </div>
+            </button>
+            <button type="button" className="btn" onClick={() => rate(true)}>
+              I knew it
+            </button>
+          </>
         ) : (
-          <Button variant="secondary" onClick={() => setFlipped(true)}>
+          <button type="button" className="btn" onClick={() => setFlipped(true)}>
             Show answer
-          </Button>
+          </button>
         )}
       </div>
     </div>
   );
 }
 
+type Line = { who: "them" | "you"; line: Phrase };
+
 export function Conversation({ ex, language, locked, submit }: ExerciseProps<"conversation">) {
   const [answers, setAnswers] = useState<number[]>([]);
   const [mistakes, setMistakes] = useState(0);
   const [wrong, setWrong] = useState<number | null>(null);
+  // Replies already tried for the current turn stay marked and can't be picked again.
+  const [tried, setTried] = useState<number[]>([]);
   const [showMeaning, setShowMeaning] = useState(false);
+  const [shown, setShown] = useState(0);
 
   // Walk through the turns until the first unanswered "you" turn.
-  const visible: ({ who: "them" | "you"; line: Phrase })[] = [];
+  const lines: Line[] = [];
   let pending: Extract<(typeof ex.turns)[number], { speaker: "you" }> | null = null;
   let youIndex = 0;
   for (const t of ex.turns) {
     if (t.speaker === "them") {
-      visible.push({ who: "them", line: t.line });
+      lines.push({ who: "them", line: t.line });
       continue;
     }
     const a = answers[youIndex];
@@ -224,19 +242,39 @@ export function Conversation({ ex, language, locked, submit }: ExerciseProps<"co
       pending = t;
       break;
     }
-    visible.push({ who: "you", line: t.options[a] });
+    lines.push({ who: "you", line: t.options[a] });
     youIndex++;
   }
   const youTurns = ex.turns.filter((t) => t.speaker === "you").length;
+
+  // Reveal the other person's lines one by one, speaking each as it appears.
+  const upcoming = lines[shown];
+  const upWho = upcoming?.who;
+  const upText = upcoming?.line.text;
+  useEffect(() => {
+    if (!upWho || !upText) return;
+    const t = setTimeout(
+      () => {
+        if (upWho === "them") void speak(upText, language.ttsLocale, 0.95);
+        setShown((s) => s + 1);
+      },
+      upWho === "you" ? 0 : shown === 0 ? 500 : 1200,
+    );
+    return () => clearTimeout(t);
+  }, [shown, upWho, upText, language.ttsLocale]);
+
+  const ready = shown >= lines.length;
 
   function choose(i: number) {
     if (!pending) return;
     if (i !== pending.answer) {
       setMistakes((m) => m + 1);
       setWrong(i);
+      setTried((t) => [...t, i]);
       return;
     }
     setWrong(null);
+    setTried([]);
     const next = [...answers, i];
     setAnswers(next);
     if (next.length === youTurns) {
@@ -249,68 +287,70 @@ export function Conversation({ ex, language, locked, submit }: ExerciseProps<"co
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted">{ex.scene}</p>
-        <button type="button" onClick={() => setShowMeaning((s) => !s)} aria-pressed={showMeaning} className="text-sm font-medium text-accent-ink hover:underline">
+    <div>
+      <div className="chat-tools">
+        <p className="step-hint" style={{ margin: 0 }}>
+          {ex.scene}
+        </p>
+        <button type="button" className="link-btn" style={{ margin: 0 }} onClick={() => setShowMeaning((s) => !s)} aria-pressed={showMeaning}>
           {showMeaning ? "Hide English" : "Show English"}
         </button>
       </div>
-      <ol className="space-y-3" aria-live="polite">
-        {visible.map((m, idx) => (
-          <li key={idx} className={cn("flex items-end gap-2", m.who === "you" && "flex-row-reverse")}>
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-surface-2">
-              <Illustration name={m.who === "them" ? "chat" : "person"} size={22} />
-            </span>
-            <div
-              className={cn(
-                "anim-rise max-w-[80%] rounded-2xl border px-4 py-2.5",
-                m.who === "them" ? "rounded-bl-md border-border bg-surface" : "rounded-br-md border-accent/40 bg-accent-soft",
-              )}
-            >
-              <div className="flex items-center gap-2">
-                <p lang={language.code} className="text-lg font-medium">
-                  {m.line.text}
-                </p>
-                <SpeakButton text={m.line.text} locale={language.ttsLocale} label="Play this line" size="sm" />
-              </div>
-              <p className="text-sm text-muted">{m.line.romanization}</p>
-              {showMeaning && <p className="text-sm">{m.line.meaning}</p>}
-            </div>
-          </li>
+      <ol className="chat" aria-live="polite" style={{ listStyle: "none" }}>
+        {lines.slice(0, shown).map((m, idx) => (
+          <motion.li key={idx} className={`bubble ${m.who === "you" ? "me" : ""}`} initial={{ opacity: 0, y: 14, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }}>
+            <small>{m.who === "you" ? "You" : "Them"}</small>
+            <span lang={language.code}>{m.line.text}</span>
+            <em className="tr">
+              {m.line.romanization}
+              {showMeaning && ` · ${m.line.meaning}`}
+            </em>
+            {m.who === "them" && <SpeakButton text={m.line.text} locale={language.ttsLocale} label="Play this line" size="sm" />}
+          </motion.li>
         ))}
+        {!ready && (
+          <li className="bubble typing" aria-label="Typing">
+            <i />
+            <i />
+            <i />
+          </li>
+        )}
       </ol>
-      {pending && !locked && (
-        <div className="space-y-2 border-t border-border pt-4">
-          <p className="text-sm font-semibold">Your reply</p>
-          {pending.options.map((o, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => choose(i)}
-              className={cn(
-                "flex w-full items-center justify-between gap-3 rounded-card border px-4 py-3 text-left transition-colors",
-                wrong === i ? "anim-shake border-danger bg-danger-soft" : "border-border bg-surface hover:border-border-strong",
-              )}
-            >
-              <span>
-                <span lang={language.code} className="block text-[17px] font-medium">
-                  {o.text}
-                </span>
-                <span className="block text-sm text-muted">
-                  {o.romanization}
-                  {showMeaning && ` · ${o.meaning}`}
-                </span>
-              </span>
-            </button>
-          ))}
-          {wrong !== null && (
-            <p role="status" className="text-sm text-danger">
-              That doesn&apos;t fit here. Try another reply.
-            </p>
-          )}
-        </div>
-      )}
+      <AnimatePresence>
+        {pending && ready && !locked && (
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} style={{ width: "100%" }}>
+            <p className="q">Your reply</p>
+            <div className="options one">
+              {pending.options.map((o, i) => (
+                <motion.button
+                  key={`${o.text}-${i}`}
+                  type="button"
+                  className={`opt ${tried.includes(i) ? "wrong" : ""}`}
+                  disabled={tried.includes(i)}
+                  animate={wrong === i ? SHAKE : {}}
+                  whileHover={{ y: -3 }}
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => choose(i)}
+                >
+                  <span className="opt-key" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <span lang={language.code}>{o.text}</span>
+                  <span className="romaji">
+                    {o.romanization}
+                    {showMeaning && ` · ${o.meaning}`}
+                  </span>
+                </motion.button>
+              ))}
+            </div>
+            {wrong !== null && (
+              <p role="status" className="error" style={{ marginTop: 10 }}>
+                That doesn&apos;t fit here. Try another reply.
+              </p>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

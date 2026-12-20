@@ -2,15 +2,17 @@
 
 /* Arrange words, sentence building and typed translation. */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { LayoutGroup, motion } from "framer-motion";
 import { SpeakButton } from "@/components/audio/SpeakButton";
 import { matchesAny, normalize, seededShuffle } from "@/lib/grading";
-import { cn } from "@/lib/utils";
-import { CheckButton, Prompt, type ExerciseProps } from "./shared";
+import { speak } from "@/lib/speech";
+import { Bubble, SHAKE, type ExerciseProps } from "./shared";
 
 type Tile = { id: number; text: string; romanization?: string };
 
-function TileBoard({
+/** Lingoverse sentence forge: tap tiles and they fly onto the answer line. */
+function Forge({
   tiles,
   placed,
   setPlaced,
@@ -23,100 +25,135 @@ function TileBoard({
   setPlaced: (p: number[]) => void;
   locked: boolean;
   lang?: string;
-  result?: "correct" | "incorrect";
+  result?: "right" | "wrong";
 }) {
   const byId = new Map(tiles.map((t) => [t.id, t]));
-  const tile = (t: Tile, onClick: () => void, inAnswer: boolean) => (
-    <button
-      key={t.id}
-      type="button"
-      disabled={locked}
-      onClick={onClick}
-      aria-label={inAnswer ? `Remove ${t.text}` : `Add ${t.text}`}
-      className="rounded-[10px] border border-border-strong bg-surface px-3.5 py-2 text-left transition-colors hover:bg-surface-2 disabled:cursor-default"
-    >
-      <span lang={lang} className="block text-lg font-medium">
-        {t.text}
-      </span>
-      {t.romanization && <span className="block text-xs text-muted">{t.romanization}</span>}
-    </button>
+  const toggle = (id: number) => {
+    if (locked) return;
+    setPlaced(placed.includes(id) ? placed.filter((p) => p !== id) : [...placed, id]);
+  };
+  const face = (t: Tile) => (
+    <>
+      <span lang={lang}>{t.text}</span>
+      {t.romanization && <small>{t.romanization}</small>}
+    </>
   );
+  const spring = { type: "spring", stiffness: 400, damping: 30 } as const;
   return (
-    <div className="space-y-5">
-      <div
-        aria-label="Your answer"
-        className={cn(
-          "flex min-h-[72px] flex-wrap items-center gap-2 rounded-card border-2 border-dashed p-3",
-          result === "correct" ? "border-success bg-success-soft" : result === "incorrect" ? "border-danger bg-danger-soft" : "border-border-strong",
-        )}
-      >
-        {placed.length === 0 && <span className="px-1 text-sm text-muted">Tap the words below to build your answer.</span>}
-        {placed.map((id) => tile(byId.get(id)!, () => setPlaced(placed.filter((p) => p !== id)), true))}
+    <LayoutGroup>
+      <motion.div className={`answer-line ${result ?? ""}`} aria-label="Your answer" animate={result === "wrong" ? SHAKE : {}}>
+        {placed.map((id) => {
+          const t = byId.get(id)!;
+          return (
+            <motion.button layoutId={`t${id}`} key={id} type="button" className="tile" onClick={() => toggle(id)} transition={spring} aria-label={`Remove ${t.text}`} disabled={locked}>
+              {face(t)}
+            </motion.button>
+          );
+        })}
+        {!placed.length && <span className="placeholder">Tap the words below</span>}
+      </motion.div>
+      <div className="tile-pool" aria-label="Word bank">
+        {tiles.map((t) => (
+          <span key={t.id} className="tile-slot">
+            {!placed.includes(t.id) && (
+              <motion.button layoutId={`t${t.id}`} type="button" className="tile" onClick={() => toggle(t.id)} whileHover={{ y: -3 }} transition={spring} aria-label={`Add ${t.text}`} disabled={locked}>
+                {face(t)}
+              </motion.button>
+            )}
+            <span className="tile ghost" aria-hidden="true">
+              {face(t)}
+            </span>
+          </span>
+        ))}
       </div>
-      <div aria-label="Word bank" className="flex flex-wrap gap-2">
-        {tiles.filter((t) => !placed.includes(t.id)).map((t) => tile(t, () => setPlaced([...placed, t.id]), false))}
-      </div>
-    </div>
+    </LayoutGroup>
   );
 }
 
 export function Arrange({ ex, language, locked, submit }: ExerciseProps<"arrange">) {
   const tiles = useMemo(() => seededShuffle(ex.tokens.map((t, id) => ({ id, ...t })), ex.id), [ex]);
   const [placed, setPlaced] = useState<number[]>([]);
-  const [res, setRes] = useState<"correct" | "incorrect">();
+  const [res, setRes] = useState<"right" | "wrong">();
   const correctText = ex.tokens.map((t) => t.text).join("");
   return (
-    <div className="space-y-6">
-      <Prompt>
-        <p className="text-sm text-muted">Translate into {language.name}</p>
-        <p className="mt-1 text-xl font-medium">{ex.translation}</p>
-      </Prompt>
-      <TileBoard tiles={tiles} placed={placed} setPlaced={setPlaced} locked={locked} lang={language.code} result={res} />
+    <div>
+      <Bubble>
+        <span>
+          <span className="romaji" style={{ marginTop: 0 }}>
+            Build this in {language.name}
+          </span>
+          {ex.translation}
+        </span>
+      </Bubble>
+      <Forge tiles={tiles} placed={placed} setPlaced={setPlaced} locked={locked} lang={language.code} result={res} />
       {!locked && (
-        <CheckButton
+        <button
+          type="button"
+          className="btn btn-lg"
           disabled={placed.length !== tiles.length}
           onClick={() => {
             const ok = placed.map((id) => tiles.find((t) => t.id === id)!.text).join("") === correctText;
-            setRes(ok ? "correct" : "incorrect");
+            setRes(ok ? "right" : "wrong");
             submit(ok ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.tokens.map((t) => t.text).join(" ") });
           }}
-        />
+        >
+          Check
+        </button>
       )}
     </div>
   );
 }
 
-export function SentenceBuild({ ex, language, locked, submit }: ExerciseProps<"sentence_build">) {
-  const tiles = useMemo(
-    () => seededShuffle([...ex.answer, ...ex.distractors].map((text, id) => ({ id, text })), ex.id),
-    [ex],
-  );
-  const [placed, setPlaced] = useState<number[]>([]);
-  const [res, setRes] = useState<"correct" | "incorrect">();
+/** Prompt bubble: the sentence in the target language, or (listenOnly) only its audio. */
+function SourceBubble({ source, listenOnly, language }: { source: { text: string; romanization?: string }; listenOnly?: boolean; language: ExerciseProps<"translate">["language"] }) {
+  useEffect(() => {
+    if (!listenOnly) return;
+    const t = setTimeout(() => void speak(source.text, language.ttsLocale, 0.95), 350);
+    return () => clearTimeout(t);
+  }, [listenOnly, source.text, language.ttsLocale]);
+  if (listenOnly)
+    return (
+      <Bubble>
+        <SpeakButton text={source.text} locale={language.ttsLocale} label="Play the sentence" />
+        <SpeakButton text={source.text} locale={language.ttsLocale} label="Play the sentence slowly" slow />
+        <span>Listen as many times as you like.</span>
+      </Bubble>
+    );
   return (
-    <div className="space-y-6">
-      <Prompt>
-        <div className="flex items-center gap-4">
-          <SpeakButton text={ex.source.text} locale={language.ttsLocale} label="Play sentence" />
-          <div>
-            <p lang={language.code} className="text-2xl font-medium">
-              {ex.source.text}
-            </p>
-            {ex.source.romanization && <p className="text-muted">{ex.source.romanization}</p>}
-          </div>
-        </div>
-      </Prompt>
-      <TileBoard tiles={tiles} placed={placed} setPlaced={setPlaced} locked={locked} result={res} />
+    <Bubble>
+      <SpeakButton text={source.text} locale={language.ttsLocale} label="Play sentence" />
+      <span>
+        <span className="native" lang={language.code}>
+          {source.text}
+        </span>
+        {source.romanization && <span className="romaji">{source.romanization}</span>}
+      </span>
+    </Bubble>
+  );
+}
+
+export function SentenceBuild({ ex, language, locked, submit }: ExerciseProps<"sentence_build">) {
+  const tiles = useMemo(() => seededShuffle([...ex.answer, ...ex.distractors].map((text, id) => ({ id, text })), ex.id), [ex]);
+  const [placed, setPlaced] = useState<number[]>([]);
+  const [res, setRes] = useState<"right" | "wrong">();
+  return (
+    <div>
+      <SourceBubble source={ex.source} listenOnly={ex.listenOnly} language={language} />
+      <Forge tiles={tiles} placed={placed} setPlaced={setPlaced} locked={locked} result={res} />
       {!locked && (
-        <CheckButton
+        <button
+          type="button"
+          className="btn btn-lg"
           disabled={placed.length === 0}
           onClick={() => {
             const built = placed.map((id) => tiles.find((t) => t.id === id)!.text).join(" ");
             const ok = normalize(built) === normalize(ex.answer.join(" "));
-            setRes(ok ? "correct" : "incorrect");
-            submit(ok ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.source.meaning });
+            setRes(ok ? "right" : "wrong");
+            submit(ok ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.listenOnly ? ex.answer.join(" ") : ex.source.meaning });
           }}
-        />
+        >
+          Check
+        </button>
       )}
     </div>
   );
@@ -124,44 +161,44 @@ export function SentenceBuild({ ex, language, locked, submit }: ExerciseProps<"s
 
 export function Translate({ ex, language, locked, submit }: ExerciseProps<"translate">) {
   const [value, setValue] = useState("");
-  const check = () =>
-    submit(matchesAny(value, ex.accepted) ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.source.meaning });
+  const [res, setRes] = useState<"right" | "wrong">();
+  const check = () => {
+    const ok = matchesAny(value, ex.accepted);
+    setRes(ok ? "right" : "wrong");
+    submit(ok ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.listenOnly ? ex.source.text : ex.source.meaning });
+  };
   return (
-    <div className="space-y-6">
-      <Prompt>
-        <div className="flex items-center gap-4">
-          <SpeakButton text={ex.source.text} locale={language.ttsLocale} label="Play sentence" />
-          <div>
-            <p lang={language.code} className="text-2xl font-medium">
-              {ex.source.text}
-            </p>
-            {ex.source.romanization && <p className="text-muted">{ex.source.romanization}</p>}
-          </div>
-        </div>
-      </Prompt>
-      <div>
-        <label htmlFor={`t-${ex.id}`} className="mb-1.5 block text-sm font-medium">
-          Your translation
-        </label>
-        <textarea
-          id={`t-${ex.id}`}
-          rows={2}
-          value={value}
-          disabled={locked}
-          onChange={(e) => setValue(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              if (value.trim()) check();
-            }
-          }}
-          placeholder="Type in English"
-          autoComplete="off"
-          autoCapitalize="sentences"
-          className="w-full resize-none rounded-card border border-border-strong bg-surface p-4 text-lg outline-none focus:border-accent-strong disabled:opacity-80"
-        />
-      </div>
-      {!locked && <CheckButton disabled={!value.trim()} onClick={check} />}
+    <div>
+      <SourceBubble source={ex.source} listenOnly={ex.listenOnly} language={language} />
+      <label htmlFor={`t-${ex.id}`} className="sr-only">
+        Your translation
+      </label>
+      <motion.textarea
+        id={`t-${ex.id}`}
+        rows={2}
+        value={value}
+        disabled={locked}
+        animate={res === "wrong" ? SHAKE : {}}
+        style={res ? { borderColor: res === "right" ? "var(--ok)" : "var(--no)" } : undefined}
+        onChange={(e) => setValue(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey) {
+            e.preventDefault();
+            // Keep this Enter from also reaching the lesson's "Enter = continue" shortcut.
+            e.stopPropagation();
+            if (value.trim() && !locked) check();
+          }
+        }}
+        placeholder={ex.listenOnly ? "Type what you hear" : "Type it in English"}
+        autoComplete="off"
+        autoCapitalize="sentences"
+        className="type-box"
+      />
+      {!locked && (
+        <button type="button" className="btn btn-lg" disabled={!value.trim()} onClick={check}>
+          Check
+        </button>
+      )}
     </div>
   );
 }

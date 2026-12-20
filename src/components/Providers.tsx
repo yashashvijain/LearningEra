@@ -1,11 +1,9 @@
 "use client";
 
-import { ThemeProvider } from "next-themes";
+import { MotionConfig } from "framer-motion";
 
+/* One theme only: white with orange. Animations respect the device's
+   reduced-motion setting. */
 export function Providers({ children }: { children: React.ReactNode }) {
-  return (
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange storageKey="ls-theme">
-      {children}
-    </ThemeProvider>
-  );
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
 }

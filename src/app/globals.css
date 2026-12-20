@@ -3,80 +3,76 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   Design tokens. Change colours here only; components use the
-   Tailwind names below (bg-bg, text-muted, bg-accent-strong ...).
-   Contrast: text/muted/accent-strong all meet WCAG AA on bg/surface.
+   Design tokens (Lingoverse palette). Tailwind names (bg-bg, text-muted,
+   bg-accent-strong ...) and the Lingoverse styles in lingoverse.css both
+   read these. Brand: bright orange in light mode, soft yellow in dark.
 ------------------------------------------------------------------- */
-/* Light: white, bright orange, a touch of black. */
 :root {
   --bg: #ffffff;
-  --surface: #ffffff;
-  --surface-2: #f5f5f4;
-  --text: #111111;
-  --muted: #5c5c5c;           /* 6.7:1 on white */
-  --border: #ebebeb;
-  --border-strong: #d4d4d4;
+  --surface: #f3f1ec;
+  --surface-2: #e9e6df;
+  --text: #121417;
+  --muted: #5b6270;
+  --border: #e2ded6;
+  --border-strong: #cfc9be;
 
-  --accent: #ff7a1a;          /* illustrations, icons, highlights */
-  --accent-strong: #ff6a00;   /* button fill; black text on it is 7.3:1 */
-  --accent-ink: #c2410c;      /* orange text and links (5.2:1 on white) */
+  --accent: #ff7a1a;
+  --accent-strong: #ff6a00;
+  --accent-ink: #c2410c;
   --accent-soft: #fff1e6;
   --on-accent: #111111;
 
-  /* Secondary tone: black. */
   --sage: #3f3f3f;
-  --sage-strong: #111111;
-  --sage-soft: #f2f2f2;
+  --sage-strong: #121417;
+  --sage-soft: #ecebe6;
 
-  --success: #15803d;
-  --success-soft: #eaf7ee;
-  --danger: #c62828;
-  --danger-soft: #fdecec;
+  --success: #16a34a;
+  --success-soft: #e8f6ed;
+  --danger: #e11d48;
+  --danger-soft: #fdecef;
   --gold: #b45309;
   --gold-soft: #fff4e0;
 
-  /* Illustration inks */
-  --ill-ink: #111111;
+  --ill-ink: #121417;
   --ill-fill: #ffe2cc;
-  --ill-fill-2: #f2f2f2;
+  --ill-fill-2: #ecebe6;
   --ill-paper: #ffffff;
 
-  --radius: 12px;
+  --radius: 18px;
   --shadow-hover: 0 6px 20px -10px rgb(0 0 0 / 0.2);
   color-scheme: light;
 }
 
-/* Dark: pitch black with a soft yellow. */
 .dark {
-  --bg: #000000;
-  --surface: #0e0e0e;
-  --surface-2: #181818;
-  --text: #f5f5f5;
-  --muted: #a3a3a3;
-  --border: #222222;
-  --border-strong: #333333;
+  --bg: #0e1013;
+  --surface: #181b21;
+  --surface-2: #22262e;
+  --text: #eef0f3;
+  --muted: #9aa1ad;
+  --border: #2a2f38;
+  --border-strong: #3a404b;
 
   --accent: #f2cf63;
   --accent-strong: #f5d76e;
   --accent-ink: #f5d76e;
-  --accent-soft: #211c0b;
+  --accent-soft: #2a2511;
   --on-accent: #000000;
 
   --sage: #bdbdbd;
   --sage-strong: #e5e5e5;
-  --sage-soft: #1a1a1a;
+  --sage-soft: #1d2027;
 
-  --success: #7bd88f;
-  --success-soft: #0e2416;
-  --danger: #ff8a80;
-  --danger-soft: #2b1111;
+  --success: #4ade80;
+  --success-soft: #0f2418;
+  --danger: #fb7185;
+  --danger-soft: #2b1218;
   --gold: #f2c94c;
-  --gold-soft: #211c0b;
+  --gold-soft: #2a2511;
 
-  --ill-ink: #f0f0f0;
+  --ill-ink: #eef0f3;
   --ill-fill: #3a3112;
-  --ill-fill-2: #1f1f1f;
-  --ill-paper: #121212;
+  --ill-fill-2: #22262e;
+  --ill-paper: #14171c;
 
   --shadow-hover: 0 6px 20px -10px rgb(0 0 0 / 0.9);
   color-scheme: dark;
@@ -104,66 +100,18 @@
   --color-danger-soft: var(--danger-soft);
   --color-gold: var(--gold);
   --color-gold-soft: var(--gold-soft);
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius-card: var(--radius);
   --shadow-hover: var(--shadow-hover);
 }
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-behavior: smooth;
 }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Native scripts use the device's best font for each language. */
-:lang(ja) { font-family: "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", "Meiryo", var(--font-sans); }
-:lang(ko) { font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", var(--font-sans); }
-:lang(zh) { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", var(--font-sans); }
-
-:focus-visible {
-  outline: 2px solid var(--accent-strong);
-  outline-offset: 2px;
-  border-radius: 6px;
-}
-/* Headings focused by script (to announce a new step) need no ring. */
-[tabindex="-1"]:focus {
-  outline: none;
-}
+/* Native scripts use a font made for each language. */
+:lang(ja) { font-family: "Noto Sans JP", "Hiragino Sans", "Yu Gothic UI", "Meiryo", var(--font-sans); }
+:lang(ko) { font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", var(--font-sans); }
+:lang(zh) { font-family: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", var(--font-sans); }
 
 ::selection { background: var(--accent-soft); }
-
-/* Subtle entrance used sparingly (feedback panels, cards). */
-@keyframes rise {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: none; }
-}
-.anim-rise { animation: rise 200ms ease-out both; }
-
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(-4px); }
-  75% { transform: translateX(4px); }
-}
-.anim-shake { animation: shake 240ms ease-in-out; }
-
-/* Flashcard flip */
-.flip { perspective: 1000px; }
-.flip-inner { transition: transform 300ms ease; transform-style: preserve-3d; }
-.flip[data-flipped="true"] .flip-inner { transform: rotateY(180deg); }
-.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.flip-back { transform: rotateY(180deg); }
-
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-}

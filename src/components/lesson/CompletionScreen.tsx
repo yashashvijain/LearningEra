@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { animate, motion } from "framer-motion";
+import confetti from "canvas-confetti";
 import type { Language, Lesson } from "@/content/types";
-import { Mascot } from "@/components/mascot/Mascot";
-import { Illustration } from "@/components/illustrations/Illustration";
-import { ButtonLink } from "@/components/ui/Button";
-import { Card, PreviewNotice } from "@/components/ui/primitives";
+import { WORLDS, worldStyle } from "@/content/worlds";
+import { Stars } from "@/components/lv/bits";
+import { recordLesson, type SaveResult } from "@/lib/actions/progress";
 
-const PERFECT_BONUS = 5;
 
+/** Lingoverse lesson summary: confetti, stars and an XP count-up. */
 export function CompletionScreen({
   lesson,
   language,
@@ -28,78 +30,112 @@ export function CompletionScreen({
   next: { id: string; title: string } | null;
   exitHref: string;
 }) {
-  const perfect = graded > 0 && correct === graded;
-  const xp = lesson.xp + (perfect ? PERFECT_BONUS : 0);
+  const [save, setSave] = useState<SaveResult | null>(null);
+  const sent = useRef(false);
+  const xp = save?.saved ? save.xp : 0;
   const accuracy = graded ? Math.round((correct / graded) * 100) : 100;
+  const stars = accuracy === 100 ? 3 : accuracy >= 70 ? 2 : 1;
   const mins = Math.max(1, Math.round(seconds / 60));
   const words = lesson.vocab.filter((v) => !v.tokens);
+  const missed = graded - correct;
+  const xpRef = useRef<HTMLElement>(null);
+  const w = WORLDS[language.code];
+
+  // Save once, even if React runs this effect twice in development.
+  useEffect(() => {
+    if (sent.current) return;
+    sent.current = true;
+    recordLesson(lesson.id, graded ? correct : 1, Math.max(graded, 1), seconds).then(setSave, () => setSave({ saved: false, reason: "error" }));
+  }, [lesson.id, correct, graded, seconds]);
+
+  useEffect(() => {
+    const colors = [w.color, "#ffffff", "#ffc53d"];
+    confetti({ particleCount: 140, spread: 80, origin: { y: 0.6 }, colors, disableForReducedMotion: true });
+    const t = setTimeout(() => confetti({ particleCount: 80, angle: 60, spread: 60, origin: { x: 0 }, colors, disableForReducedMotion: true }), 300);
+    const t2 = setTimeout(() => confetti({ particleCount: 80, angle: 120, spread: 60, origin: { x: 1 }, colors, disableForReducedMotion: true }), 500);
+    const ctl = animate(0, xp, {
+      duration: 1.2,
+      delay: 0.4,
+      onUpdate: (v) => {
+        if (xpRef.current) xpRef.current.textContent = `+${Math.round(v)}`;
+      },
+    });
+    return () => {
+      clearTimeout(t);
+      clearTimeout(t2);
+      ctl.stop();
+    };
+  }, [xp, w.color]);
 
   return (
-    <main id="main" className="mx-auto flex min-h-dvh max-w-2xl flex-col items-center px-5 py-12 text-center">
-      <Mascot mood={perfect ? "excited" : "happy"} size={96} />
-      <h1 className="mt-4 text-3xl font-bold tracking-tight">Lesson complete</h1>
-      <p className="mt-2 text-muted">
-        {lesson.title} · {language.name}
-      </p>
-
-      <dl className="mt-8 grid w-full grid-cols-3 gap-3">
-        <Card className="p-4">
-          <dt className="text-xs text-muted">XP</dt>
-          <dd className="mt-1 text-2xl font-bold text-gold">+{xp}</dd>
-        </Card>
-        <Card className="p-4">
-          <dt className="text-xs text-muted">First-try accuracy</dt>
-          <dd className="mt-1 text-2xl font-bold">{accuracy}%</dd>
-        </Card>
-        <Card className="p-4">
-          <dt className="text-xs text-muted">Time</dt>
-          <dd className="mt-1 text-2xl font-bold">{mins} min</dd>
-        </Card>
-      </dl>
-      <p className="mt-3 text-sm text-muted">
-        {correct} of {graded} right on the first try{perfect && ` · +${PERFECT_BONUS} XP for a perfect lesson`}
-      </p>
-      {retried > 0 && (
-        <p className="mt-1 text-sm text-muted">
-          You went back to {graded - correct} {graded - correct === 1 ? "question" : "questions"} and got{" "}
-          {graded - correct === 1 ? "it" : "them all"} right in the end
-          {retried > graded - correct && ` (${retried} retries)`}.
+    <main id="main" className="summary" style={worldStyle(language.code)}>
+      <motion.div className="summary-card" initial={{ scale: 0.8, opacity: 0, y: 40 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
+        <motion.div className="summary-icon" initial={{ rotateY: 0 }} animate={{ rotateY: 360 }} transition={{ duration: 1.2, delay: 0.2 }} lang={language.code} aria-hidden>
+          {language.glyph}
+        </motion.div>
+        <h1 style={{ fontSize: "clamp(32px, 5vw, 44px)" }}>Lesson complete</h1>
+        <p className="sub" style={{ margin: "0 auto" }}>
+          {lesson.title} · {w.world}
         </p>
-      )}
+        <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.6, type: "spring" }} style={{ marginTop: 18 }}>
+          <Stars n={stars} size={44} />
+        </motion.div>
+        <dl className="summary-stats">
+          <div>
+            <dt>XP earned</dt>
+            <dd ref={xpRef}>+0</dd>
+          </div>
+          <div>
+            <dt>First-try accuracy</dt>
+            <dd>{accuracy}%</dd>
+          </div>
+          <div>
+            <dt>Time</dt>
+            <dd>{mins} min</dd>
+          </div>
+        </dl>
+        <p className="step-hint">
+          {correct} of {graded} right on the first try
+        </p>
+        {retried > 0 && (
+          <p className="step-hint">
+            You went back to {missed} {missed === 1 ? "question" : "questions"} and got {missed === 1 ? "it" : "them all"} right in the end
+            {retried > missed && ` (${retried} retries)`}.
+          </p>
+        )}
 
-      {words.length > 0 && (
-        <Card className="mt-8 w-full p-5 text-left">
-          <h2 className="font-semibold">Words from this lesson</h2>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2">
-            {words.map((w) => (
-              <li key={w.id} className="flex items-center gap-3">
-                <Illustration name={w.illustration} size={32} />
-                <span>
-                  <span lang={language.code} className="font-semibold">
-                    {w.text}
-                  </span>
-                  <span className="text-sm text-muted"> · {w.meaning}</span>
-                </span>
+        {words.length > 0 && (
+          <ul className="summary-words" aria-label="Words from this lesson">
+            {words.map((v) => (
+              <li key={v.id}>
+                <b lang={language.code}>{v.text}</b> · {v.meaning}
               </li>
             ))}
           </ul>
-        </Card>
-      )}
+        )}
 
-      <PreviewNotice className="mt-6 w-full text-left">
-        XP, streaks and progress are saved once accounts are connected (Phase 3).
-      </PreviewNotice>
+        <p className="step-hint" role="status" style={{ marginTop: 18 }}>
+          {!save && "Saving your progress…"}
+          {save?.saved && (save.xp > 0 ? `Saved to your profile · ${save.streak} day streak` : `Saved · you've already earned XP for this lesson today · ${save.streak} day streak`)}
+          {save && !save.saved && save.reason === "signed-out" && (
+            <>
+              <Link href="/signup">Create an account</Link> or <Link href="/login">log in</Link> to save XP and progress.
+            </>
+          )}
+          {save && !save.saved && save.reason === "error" && "We couldn't save this lesson. Your connection may have dropped."}
+        </p>
 
-      <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
-        {next ? (
-          <ButtonLink href={`/lesson/${next.id}`} size="lg">
-            Next lesson: {next.title} <ArrowRight size={18} aria-hidden />
-          </ButtonLink>
-        ) : null}
-        <ButtonLink href={exitHref} variant={next ? "secondary" : "primary"} size="lg">
-          Back to programme
-        </ButtonLink>
-      </div>
+        <div className="summary-btns">
+          <Link href={exitHref} className="btn btn-ghost btn-lg">
+            Back to path
+          </Link>
+          {next && (
+            <Link href={`/lesson/${next.id}`} className="btn btn-lg" autoFocus>
+              Next lesson
+            </Link>
+          )}
+        </div>
+      </motion.div>
     </main>
   );
 }

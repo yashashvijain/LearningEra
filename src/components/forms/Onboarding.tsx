@@ -1,13 +1,12 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
+import { useState, useTransition } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import type { Language } from "@/content/types";
+import { WORLDS } from "@/content/worlds";
 import { Button } from "@/components/ui/Button";
-import { PreviewNotice, ProgressBar } from "@/components/ui/primitives";
-import { LanguageGlyph } from "@/components/marketing/LanguageCard";
-import { cn } from "@/lib/utils";
+import { FormNotice } from "./AuthCard";
+import { saveOnboarding } from "@/lib/actions/profile";
 
 const LEVELS = [
   { id: "new", title: "I'm completely new", text: "Start from the very first lesson." },
@@ -16,117 +15,91 @@ const LEVELS = [
 const GOALS = [5, 10, 15, 20];
 
 export function Onboarding({ languages }: { languages: Language[] }) {
-  const router = useRouter();
   const [step, setStep] = useState(0);
   const [lang, setLang] = useState<string | null>(null);
   const [level, setLevel] = useState<string | null>(null);
   const [goal, setGoal] = useState<number | null>(10);
   const canContinue = [lang, level, goal][step] != null;
+  const [saving, startSaving] = useTransition();
+  const [error, setError] = useState<string>();
+  const finish = () =>
+    startSaving(async () => {
+      const r = await saveOnboarding(lang!, goal!);
+      if (r?.error) setError(r.error);
+    });
 
   return (
-    <div className="w-full max-w-2xl">
-      <ProgressBar value={(step + 1) / 3} label={`Step ${step + 1} of 3`} />
-      <p className="mt-3 text-sm text-muted">Step {step + 1} of 3</p>
+    <motion.div className="start-card wide" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+      <div className="lesson-bar" role="progressbar" aria-label={`Step ${step + 1} of 3`} aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1}>
+        <motion.i animate={{ width: `${((step + 1) / 3) * 100}%` }} transition={{ type: "spring", stiffness: 120, damping: 20 }} />
+      </div>
+      <p className="field-hint">Step {step + 1} of 3</p>
 
-      {step === 0 && (
-        <Step title="Which language would you like to learn?">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Language">
-            {languages.map((l) => (
-              <Option key={l.code} selected={lang === l.code} onSelect={() => setLang(l.code)}>
-                <LanguageGlyph language={l} size="sm" />
-                <span>
-                  <span className="block font-semibold">{l.name}</span>
-                  <span lang={l.code} className="block text-sm text-muted">
-                    {l.nativeName}
-                  </span>
-                </span>
-              </Option>
-            ))}
-          </div>
-        </Step>
-      )}
+      <AnimatePresence mode="wait">
+        <motion.section key={step} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.25 }}>
+          {step === 0 && (
+            <>
+              <h1 style={{ fontSize: 32, marginTop: 18 }}>Which world will you enter?</h1>
+              <div className="pick-grid" role="radiogroup" aria-label="Language">
+                {languages.map((l) => (
+                  <Pick key={l.code} selected={lang === l.code} onSelect={() => setLang(l.code)}>
+                    <span className="badge" style={{ width: 40, height: 40, fontSize: 20, background: WORLDS[l.code].color, color: WORLDS[l.code].onColor, marginBottom: 8 }} lang={l.code}>
+                      {l.glyph}
+                    </span>
+                    <b>{l.name}</b>
+                    <small lang={l.code}>{l.nativeName}</small>
+                  </Pick>
+                ))}
+              </div>
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <h1 style={{ fontSize: 32, marginTop: 18 }}>How much do you know already?</h1>
+              <div className="pick-grid" role="radiogroup" aria-label="Starting level">
+                {LEVELS.map((l) => (
+                  <Pick key={l.id} selected={level === l.id} onSelect={() => setLevel(l.id)}>
+                    <b>{l.title}</b>
+                    <small>{l.text}</small>
+                  </Pick>
+                ))}
+              </div>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <h1 style={{ fontSize: 32, marginTop: 18 }}>Choose a daily goal</h1>
+              <div className="pick-grid" role="radiogroup" aria-label="Daily goal">
+                {GOALS.map((g) => (
+                  <Pick key={g} selected={goal === g} onSelect={() => setGoal(g)}>
+                    <b style={{ fontSize: 30 }}>{g}</b>
+                    <small>min / day</small>
+                  </Pick>
+                ))}
+              </div>
+              <p className="field-hint">You can change this any time in Settings.</p>
+            </>
+          )}
+        </motion.section>
+      </AnimatePresence>
 
-      {step === 1 && (
-        <Step title="How much do you know already?">
-          <div className="grid gap-3" role="radiogroup" aria-label="Starting level">
-            {LEVELS.map((l) => (
-              <Option key={l.id} selected={level === l.id} onSelect={() => setLevel(l.id)}>
-                <span>
-                  <span className="block font-semibold">{l.title}</span>
-                  <span className="block text-sm text-muted">{l.text}</span>
-                </span>
-              </Option>
-            ))}
-          </div>
-        </Step>
-      )}
-
-      {step === 2 && (
-        <Step title="Choose a daily goal">
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" role="radiogroup" aria-label="Daily goal">
-            {GOALS.map((g) => (
-              <Option key={g} selected={goal === g} onSelect={() => setGoal(g)} center>
-                <span>
-                  <span className="block text-2xl font-bold">{g}</span>
-                  <span className="block text-sm text-muted">min / day</span>
-                </span>
-              </Option>
-            ))}
-          </div>
-          <p className="mt-4 text-sm text-muted">You can change this any time in Settings.</p>
-        </Step>
-      )}
-
-      <div className="mt-8 flex items-center justify-between">
+      <div style={{ display: "flex", justifyContent: "space-between", gap: 12, marginTop: 28 }}>
         <Button variant="ghost" onClick={() => setStep((s) => s - 1)} disabled={step === 0}>
           Back
         </Button>
-        <Button
-          disabled={!canContinue}
-          onClick={() => (step < 2 ? setStep((s) => s + 1) : router.push("/dashboard"))}
-        >
-          {step < 2 ? "Continue" : "Go to my dashboard"}
+        <Button disabled={!canContinue || saving} onClick={() => (step < 2 ? setStep((s) => s + 1) : finish())}>
+          {step < 2 ? "Continue" : saving ? "Saving…" : "Go to my dashboard"}
         </Button>
       </div>
-      <PreviewNotice className="mt-6">Your choices are saved to your account once accounts are connected (Phase 3).</PreviewNotice>
-    </div>
+      {error && <FormNotice tone="error">{error}</FormNotice>}
+    </motion.div>
   );
 }
 
-function Step({ title, children }: { title: string; children: React.ReactNode }) {
+function Pick({ selected, onSelect, children }: { selected: boolean; onSelect: () => void; children: React.ReactNode }) {
   return (
-    <section className="anim-rise mt-6">
-      <h1 className="mb-6 text-2xl font-bold tracking-tight">{title}</h1>
+    <motion.button type="button" role="radio" aria-checked={selected} onClick={onSelect} className={`pick ${selected ? "on" : ""}`} whileHover={{ y: -3 }} whileTap={{ scale: 0.97 }}>
       {children}
-    </section>
-  );
-}
-
-function Option({
-  selected,
-  onSelect,
-  children,
-  center,
-}: {
-  selected: boolean;
-  onSelect: () => void;
-  children: React.ReactNode;
-  center?: boolean;
-}) {
-  return (
-    <button
-      type="button"
-      role="radio"
-      aria-checked={selected}
-      onClick={onSelect}
-      className={cn(
-        "relative flex items-center gap-3 rounded-card border bg-surface p-4 text-left transition-colors",
-        center && "justify-center text-center",
-        selected ? "border-accent-strong bg-accent-soft" : "border-border hover:border-border-strong",
-      )}
-    >
-      {children}
-      {selected && <Check size={16} className="absolute right-3 top-3 text-accent-ink" aria-hidden />}
-    </button>
+    </motion.button>
   );
 }

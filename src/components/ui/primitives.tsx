@@ -6,7 +6,7 @@ export function Container({ className, ...props }: HTMLAttributes<HTMLDivElement
 }
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("rounded-card border border-border bg-surface", className)} {...props} />;
+  return <div className={cn("rounded-[22px] bg-surface", className)} {...props} />;
 }
 
 export function Eyebrow({ className, ...props }: HTMLAttributes<HTMLParagraphElement>) {
@@ -77,10 +77,10 @@ export function ProgressBar({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-2", className)}
+      className={cn("h-3 w-full overflow-hidden rounded-full bg-surface-2", className)}
     >
       <div
-        className={cn("h-full rounded-full transition-[width] duration-300", tone === "accent" ? "bg-accent" : "bg-sage")}
+        className={cn("h-full rounded-full transition-[width] duration-300", tone === "accent" ? "bg-accent-strong" : "bg-sage")}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -128,13 +128,8 @@ export function Ring({
 /** Honest marker for screens that show sample data before the backend is connected. */
 export function PreviewNotice({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <p
-      className={cn(
-        "rounded-[10px] border border-dashed border-border-strong bg-surface-2 px-3 py-2 text-xs text-muted",
-        className,
-      )}
-    >
-      <span className="font-semibold text-text">Preview · </span>
+    <p className={cn("notice", className)}>
+      <b>Preview · </b>
       {children}
     </p>
   );

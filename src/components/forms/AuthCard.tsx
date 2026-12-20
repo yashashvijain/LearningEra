@@ -1,39 +1,35 @@
-import { Illustration } from "@/components/illustrations/Illustration";
+"use client";
 
+import { motion } from "framer-motion";
+
+/** The Lingoverse "start" card used by every account screen. */
 export function AuthCard({
   title,
   intro,
-  art,
   children,
   footer,
 }: {
   title: string;
   intro?: string;
-  art: string;
+  /** Kept for compatibility; the Lingoverse card has no picture. */
+  art?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
 }) {
   return (
-    <div className="w-full max-w-md">
-      <div className="rounded-card border border-border bg-surface p-6 sm:p-8">
-        <Illustration name={art} size={48} />
-        <h1 className="mt-4 text-2xl font-bold tracking-tight">{title}</h1>
-        {intro && <p className="mt-2 text-sm text-muted">{intro}</p>}
-        <div className="mt-6">{children}</div>
-      </div>
-      {footer && <div className="mt-5 text-center text-sm text-muted">{footer}</div>}
-    </div>
+    <motion.div className="start-card" initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}>
+      <h1>{title}</h1>
+      {intro && <p className="sub">{intro}</p>}
+      {children}
+      {footer && <p className="field-hint" style={{ textAlign: "center", marginTop: 22, fontSize: 15 }}>{footer}</p>}
+    </motion.div>
   );
 }
 
 export function FormNotice({ tone, children }: { tone: "info" | "error" | "success"; children: React.ReactNode }) {
-  const tones = {
-    info: "border-border-strong bg-surface-2 text-text",
-    error: "border-danger/40 bg-danger-soft text-danger",
-    success: "border-success/40 bg-success-soft text-success",
-  };
+  const color = tone === "error" ? "var(--no)" : tone === "success" ? "var(--ok)" : "var(--line)";
   return (
-    <div role={tone === "error" ? "alert" : "status"} className={`anim-rise rounded-[10px] border px-3.5 py-3 text-sm ${tones[tone]}`}>
+    <div role={tone === "error" ? "alert" : "status"} className="notice" style={{ borderColor: color, marginTop: 16 }}>
       {children}
     </div>
   );
