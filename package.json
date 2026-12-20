@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "check:content": "tsx src/content/check.ts"
+    "check:content": "tsx src/content/check.ts",
+    "db:catalog": "tsx scripts/lesson-catalog-sql.ts > supabase/seed.sql"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
