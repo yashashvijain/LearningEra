@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LogOut } from "lucide-react";
-import { Badge } from "@/components/lv/bits";
+import { PhotoPicker } from "@/components/app/PhotoPicker";
 import { signOut } from "@/lib/actions/auth";
 
 const TABS = [
@@ -13,12 +13,12 @@ const TABS = [
   { href: "/settings", label: "Settings" },
 ];
 
-export function ProfileHead({ name, username, level, joined }: { name: string; username: string; level: number; joined: string }) {
+export function ProfileHead({ name, username, level, joined, avatarUrl }: { name: string; username: string; level: number; joined: string; avatarUrl: string | null }) {
   const path = usePathname();
   return (
     <>
       <div className="me-head">
-        <Badge name={name} size={96} />
+        <PhotoPicker name={name} avatarUrl={avatarUrl} />
         <div>
           <h1>{name}</h1>
           <p>

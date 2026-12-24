@@ -2,13 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { site } from "@/config/site";
 import { Badge, Flame } from "./bits";
 
-const SITE_LINKS = [
+type NavLink = { href: string; label: string };
+
+const VISITOR_LINKS: NavLink[] = [
   { href: "/#worlds", label: "Worlds" },
   { href: "/#modes", label: "Modes" },
   { href: "/leaderboard", label: "Leaderboard" },
@@ -16,7 +18,7 @@ const SITE_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-const APP_LINKS = [
+const LEARNER_LINKS: NavLink[] = [
   { href: "/dashboard", label: "Home" },
   { href: "/learn", label: "Learn" },
   { href: "/modes", label: "Modes" },
@@ -33,78 +35,79 @@ export function Logo() {
         <i />
         <i />
       </motion.span>
-      {site.name}
+      <span className="logo-name">{site.name}</span>
     </Link>
   );
 }
 
-export type NavUser = { displayName: string; currentStreak: number; totalXp: number };
+export type NavUser = { displayName: string; currentStreak: number; totalXp: number; avatarUrl: string | null };
 
-/** The sticky Lingoverse bar. `user` is the signed-in learner, null for visitors, undefined while loading. */
-export function Nav({ app = false, user }: { app?: boolean; user?: NavUser | null }) {
+/** The sticky Lingoverse bar, with its links in a menu that slides in from the left.
+ *  `user` is the signed-in learner, null for visitors, undefined while loading. */
+export function Nav({ user }: { user?: NavUser | null }) {
   const path = usePathname();
-  const [open, setOpen] = useState(false);
-  const links = app && user ? APP_LINKS : SITE_LINKS;
-  const me = user;
+  const menu = useRef<HTMLDialogElement>(null);
+  const links = user ? LEARNER_LINKS : VISITOR_LINKS;
   const active = (href: string) => !href.includes("#") && (path === href || path.startsWith(`${href}/`));
+  const close = () => menu.current?.close();
 
   return (
-    <header className="nav">
-      <Logo />
-      <nav className="nav-links" aria-label="Main">
-        {links.map((l) => (
-          <Link key={l.href} href={l.href} className={active(l.href) ? "active" : undefined} aria-current={active(l.href) ? "page" : undefined}>
-            {l.label}
-          </Link>
-        ))}
-      </nav>
-      <div className="nav-right">
-        {me === undefined ? null : me ? (
-          <Link href={app ? "/profile" : "/dashboard"} className="chip" aria-label={`Your profile: ${me.currentStreak} day streak, ${me.totalXp} XP`}>
-            <span className="chip-stat" title="Day streak">
-              <Flame /> {me.currentStreak}
-            </span>
-            <span className="chip-stat" title="Total XP">
-              {me.totalXp} XP
-            </span>
-            <Badge name={me.displayName} size={34} />
-          </Link>
-        ) : (
-          <>
-            <Link href="/login" className="nav-login">
-              Log in
-            </Link>
-            <Link href="/signup" className="btn btn-sm">
-              Start free
-            </Link>
-          </>
-        )}
-        <button type="button" className="icon-btn menu-btn" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((o) => !o)}>
-          {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />}
+    <>
+      <header className={`nav ${user ? "nav-in" : ""}`}>
+        <button type="button" className="icon-btn" aria-haspopup="dialog" aria-label="Open menu" onClick={() => menu.current?.showModal()}>
+          <Menu size={22} aria-hidden />
         </button>
-      </div>
-      {open && (
-        <nav className="mobile-panel" aria-label="Menu" onClick={() => setOpen(false)}>
-          {links.map((l) => (
-            <Link key={l.href} href={l.href} aria-current={active(l.href) ? "page" : undefined}>
-              {l.label}
-            </Link>
-          ))}
-          {me ? (
+        <Logo />
+        <div className="nav-right">
+          {user === undefined ? null : user ? (
             <>
-              <Link href="/dashboard">My dashboard</Link>
-              <Link href="/profile">Profile</Link>
-              <Link href="/profile/progress">Daily progress</Link>
-              <Link href="/profile/badges">Badges</Link>
+              <span className="stat-box stat-streak" title="Day streak">
+                <Flame /> {user.currentStreak}
+                <span className="sr-only"> day streak</span>
+              </span>
+              <span className="stat-box stat-xp" title="Total XP">
+                {user.totalXp} XP
+              </span>
+              <Link href="/profile" className="nav-me" aria-label="Your profile" title="Your profile">
+                <Badge name={user.displayName} size={42} src={user.avatarUrl} />
+              </Link>
             </>
           ) : (
             <>
-              <Link href="/signup">Create an account</Link>
-              <Link href="/login">Log in</Link>
+              <Link href="/login" className="nav-login">
+                Log in
+              </Link>
+              <Link href="/signup" className="btn btn-sm">
+                Start free
+              </Link>
             </>
           )}
-        </nav>
-      )}
-    </header>
+        </div>
+      </header>
+
+      {/* Outside the header: its blur would otherwise trap the menu inside the bar. */}
+      <dialog ref={menu} className="drawer" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
+        <div className="drawer-in">
+          <div className="drawer-head">
+            <span className="logo-name">{site.name}</span>
+            <button type="button" className="icon-btn" aria-label="Close menu" onClick={close}>
+              <X size={22} aria-hidden />
+            </button>
+          </div>
+          <nav aria-label="Main">
+            {links.map((l) => (
+              <Link key={l.href} href={l.href} onClick={close} aria-current={active(l.href) ? "page" : undefined}>
+                {l.label}
+              </Link>
+            ))}
+            {user === null && (
+              <Link href="/login" onClick={close}>
+                Log in
+              </Link>
+            )}
+          </nav>
+        </div>
+      </dialog>
+    </>
   );
 }

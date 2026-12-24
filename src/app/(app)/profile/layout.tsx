@@ -26,5 +26,5 @@ export default function ProfileLayout({ children }: LayoutProps<"/profile">) {
 
 async function Head() {
   const me = await requireLearner("/profile");
-  return <ProfileHead name={me.displayName} username={me.username} level={me.level} joined={me.joined} />;
+  return <ProfileHead name={me.displayName} username={me.username} level={me.level} joined={me.joined} avatarUrl={me.avatarUrl} />;
 }

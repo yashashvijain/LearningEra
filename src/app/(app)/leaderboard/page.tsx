@@ -65,7 +65,7 @@ async function Board() {
     );
 
   const load = async (period: "weekly" | "all"): Promise<BoardData | null> => {
-    const [board, mine] = await Promise.all([supabase.rpc("get_leaderboard", { p_period: period, p_limit: 50 }), supabase.rpc("get_my_rank", { p_period: period })]);
+    const [board, mine] = await Promise.all([supabase.rpc("get_leaderboard", { p_period: period, p_limit: 50 }).select("rank, user_id, username, xp"), supabase.rpc("get_my_rank", { p_period: period })]);
     if (board.error) return null;
     // Only what the page needs goes to the browser: no user ids.
     const rows = ((board.data ?? []) as DbRow[]).map((r) => ({ rank: Number(r.rank), username: r.username, xp: Number(r.xp), you: r.user_id === user.id }));

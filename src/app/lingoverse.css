@@ -78,25 +78,31 @@
   .logo-orb i:nth-child(2) { background: #2563eb; right: 0; top: 0; }
   .logo-orb i:nth-child(3) { background: #0f9d8a; left: 0; bottom: 0; }
   .logo-orb i:nth-child(4) { background: #f59e0b; right: 0; bottom: 0; }
-  .nav-links { display: flex; gap: 22px; margin-left: auto; }
-  .nav-links a { text-decoration: none; opacity: .8; font-weight: 500; }
-  .nav-links a:hover, .nav-links a.active { opacity: 1; }
-  .nav-links a.active { text-decoration: underline; text-decoration-color: var(--c); text-decoration-thickness: 3px; text-underline-offset: 8px; }
-  .nav-right { display: flex; align-items: center; gap: 12px; }
+  .nav-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
   .nav-login { text-decoration: none; font-weight: 600; opacity: .85; }
   .nav-login:hover { opacity: 1; }
   .icon-btn { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 0; background: rgba(255,255,255,.08); color: #fff; flex: none; }
   .icon-btn:hover { background: rgba(255,255,255,.16); }
-  .menu-btn { display: none; }
-  .mobile-panel { position: absolute; top: 100%; left: 0; right: 0; background: var(--night); padding: 12px max(16px, 4vw) 20px; display: grid; gap: 4px; box-shadow: 0 20px 40px rgba(0,0,0,.35); }
-  .mobile-panel a { padding: 12px 6px; text-decoration: none; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,.08); }
-  .chip { display: flex; align-items: center; gap: 12px; text-decoration: none; font-weight: 600; font-size: 15px; }
-  .chip-stat { display: inline-flex; align-items: center; gap: 5px; }
+  .stat-box { display: inline-flex; align-items: center; gap: 7px; min-height: 42px; padding: 0 14px; border-radius: 13px; border: 2px solid; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .stat-streak { background: rgba(255,107,44,.16); border-color: rgba(255,107,44,.6); color: #ffb48f; }
+  .stat-xp { background: rgba(255,197,61,.14); border-color: rgba(255,197,61,.55); color: #ffd675; }
+  .nav-me { display: block; border-radius: 13px; text-decoration: none; line-height: 0; }
+  .nav-me .badge { line-height: 1; }
+  .drawer { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(310px, 84vw); height: 100dvh; max-width: none; max-height: none; padding: 0; border: 0; background: var(--night); color: #fff; box-shadow: 24px 0 60px rgba(0,0,0,.45);
+    translate: -105% 0; transition: translate .28s ease, display .28s allow-discrete, overlay .28s allow-discrete; }
+  .drawer[open] { translate: 0 0; }
+  .drawer::backdrop { background: rgba(0,0,0,.55); }
+  @starting-style { .drawer[open] { translate: -105% 0; } }
+  .drawer-in { min-height: 100%; padding: 14px 16px 24px; }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 0 0 14px 12px; font: 800 22px var(--display); }
+  .drawer nav { display: grid; gap: 4px; }
+  .drawer nav a { display: flex; align-items: center; min-height: 50px; padding: 0 16px; border-radius: 14px; text-decoration: none; font: 700 18px var(--display); }
+  .drawer nav a:hover { background: rgba(255,255,255,.1); }
+  .drawer nav a[aria-current="page"] { background: var(--c); color: var(--on-c); }
   .badge { display: inline-grid; place-items: center; border-radius: 30%; color: #fff; font-family: var(--cjk); font-weight: 700; flex: none;
     box-shadow: inset 0 -3px 0 rgba(0,0,0,.2); }
-  @media (max-width: 900px) { .nav-links { display: none; } .nav-right { margin-left: auto; } .menu-btn { display: grid; } .nav-login { display: none; } }
-  .chip-stat { white-space: nowrap; }
-  @media (max-width: 520px) { .chip-stat + .chip-stat { display: none; } .nav .btn-sm { padding: 0 12px; white-space: nowrap; } }
+  .badge-photo { object-fit: cover; box-shadow: none; }
+  @media (max-width: 560px) { .nav { gap: 12px; } .nav-right { gap: 10px; } .nav-in .logo-name { display: none; } .stat-box { padding: 0 11px; font-size: 14px; } .nav-login { display: none; } .nav .btn-sm { padding: 0 12px; white-space: nowrap; } }
 
   .preview-strip { background: var(--card); color: var(--muted); text-align: center; font-size: 13px; padding: 8px 16px; }
   .preview-strip b { color: var(--ink); }

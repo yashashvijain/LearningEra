@@ -3,7 +3,7 @@ import { SiteNav } from "@/components/lv/SiteNav";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
-      <SiteNav app />
+      <SiteNav />
       <main id="main">{children}</main>
     </>
   );

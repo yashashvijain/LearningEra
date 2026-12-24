@@ -161,6 +161,22 @@
   .me-head { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
   .me-head h1 { margin: 0; }
   .me-head p { margin: 6px 0 0; opacity: .88; }
+  .photo-btn { position: relative; padding: 0; border: 0; background: none; border-radius: 30%; line-height: 0; cursor: pointer; }
+  .photo-btn .badge { line-height: 1; }
+  .photo-cam { position: absolute; right: -8px; bottom: -8px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #fff; color: #121417; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
+  .photo-btn:hover .photo-cam { background: var(--c); color: var(--on-c); }
+  .photo-dialog { margin: auto; width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: 26px; background: #fff; color: var(--ink); box-shadow: 0 40px 80px rgba(0,0,0,.45); }
+  .photo-dialog::backdrop { background: rgba(0,0,0,.6); }
+  .photo-in { padding: 22px; }
+  .photo-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .photo-head h2 { margin: 0; font-size: 24px; }
+  .photo-x { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 12px; background: var(--card); color: var(--ink); }
+  .photo-options { display: grid; gap: 14px; }
+  .photo-remove { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  .photo-view { display: block; width: 100%; max-width: 320px; aspect-ratio: 1; margin: 0 auto 18px; object-fit: cover; border-radius: 30%; background: #121417; }
+  .photo-view.mirrored { transform: scaleX(-1); }
+  .photo-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+  .photo-error { margin: 16px 0 0; color: #be123c; font-weight: 600; }
   .sub-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
   .sub-tabs a { padding: 11px 20px; border-radius: 14px; text-decoration: none; font: 700 16px var(--display); background: rgba(255,255,255,.12); }
   .sub-tabs a:hover { background: rgba(255,255,255,.22); }

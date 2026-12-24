@@ -2,8 +2,13 @@
 
 const BADGE_COLORS = ["#e5383b", "#2563eb", "#0f9d8a", "#f59e0b", "#db2777", "#7c3aed"];
 
-/** A learner's badge: a coloured tile with their initial (Lingoverse style). */
-export function Badge({ name, size = 40 }: { name: string; size?: number }) {
+/** A learner's badge: their picture, or a coloured tile with their initial (Lingoverse style). */
+export function Badge({ name, size = 40, src }: { name: string; size?: number; src?: string | null }) {
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- already small, and private to the signed-in learner
+      <img className="badge badge-photo" src={src} alt="" width={size} height={size} style={{ width: size, height: size }} />
+    );
   let h = 0;
   for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   const color = BADGE_COLORS[h % BADGE_COLORS.length];

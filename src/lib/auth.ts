@@ -1,7 +1,9 @@
 import "server-only";
+import { createHash } from "node:crypto";
 import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isAvatar } from "@/lib/avatar";
 import type { LanguageCode } from "@/content/types";
 import { findLesson } from "@/content";
 import { computeBadges, type Completion, type LearnerBadge } from "@/lib/badges";
@@ -10,6 +12,8 @@ export type Learner = {
   id: string;
   username: string;
   displayName: string;
+  /** Address of their picture, or null when they have none. */
+  avatarUrl: string | null;
   totalXp: number;
   level: number;
   xpIntoLevel: number;
@@ -44,7 +48,7 @@ export async function loadLearner(): Promise<Learner | null> {
   const [{ data: p }, { data: langs }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("username, display_name, total_xp, lessons_completed, total_seconds, current_streak, longest_streak, daily_goal, active_language, timezone, created_at")
+      .select("username, display_name, avatar, total_xp, lessons_completed, total_seconds, current_streak, longest_streak, daily_goal, active_language, timezone, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("user_languages").select("language_code, xp").eq("user_id", user.id).order("started_at"),
@@ -54,6 +58,7 @@ export async function loadLearner(): Promise<Learner | null> {
     id: user.id,
     username: p?.username ?? user.email?.split("@")[0] ?? "learner",
     displayName: p?.display_name || p?.username || "Learner",
+    avatarUrl: isAvatar(p?.avatar) ? `/avatar?v=${createHash("sha256").update(p.avatar).digest("hex").slice(0, 16)}` : null,
     totalXp: xp,
     ...levelInfo(xp),
     lessonsCompleted: p?.lessons_completed ?? 0,

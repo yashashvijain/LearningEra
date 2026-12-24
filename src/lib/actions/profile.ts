@@ -1,8 +1,10 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { LANGUAGES } from "@/content";
+import { isAvatar, NO_AVATAR } from "@/lib/avatar";
 
 const GOALS = [5, 10, 15, 20];
 
@@ -33,4 +35,27 @@ export async function saveSettings(displayName: string, dailyGoal: number) {
   if (!user) redirect("/login?next=/settings");
   const { error } = await supabase.from("profiles").update({ display_name: name, daily_goal: dailyGoal }).eq("id", user.id);
   return error ? { error: "We couldn't save your settings. Please try again." } : { ok: true as const };
+}
+
+async function setAvatar(avatar: string): Promise<{ ok?: true; error?: string }> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { error: "Please log in again to change your picture." };
+  const { error } = await supabase.from("profiles").update({ avatar }).eq("id", user.id);
+  if (error) return { error: "We couldn't save your picture. Please try again." };
+  // The picture is in the bar on every page.
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+/** Saves a new profile picture (a small square JPEG made in the browser). */
+export async function savePhoto(photo: string) {
+  if (!isAvatar(photo)) return { error: "That picture can't be used. Please choose another one." };
+  return setAvatar(photo);
+}
+
+export async function removePhoto() {
+  return setAvatar(NO_AVATAR);
 }

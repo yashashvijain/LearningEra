@@ -2,16 +2,16 @@ import { Suspense } from "react";
 import { getLearner } from "@/lib/auth";
 import { Nav } from "./Nav";
 
-async function NavWithUser({ app }: { app: boolean }) {
+async function NavWithUser() {
   const l = await getLearner();
-  return <Nav app={app} user={l && { displayName: l.displayName, currentStreak: l.currentStreak, totalXp: l.totalXp }} />;
+  return <Nav user={l && { displayName: l.displayName, currentStreak: l.currentStreak, totalXp: l.totalXp, avatarUrl: l.avatarUrl }} />;
 }
 
 /** The nav bar with the signed-in learner streamed in. */
-export function SiteNav({ app = false }: { app?: boolean }) {
+export function SiteNav() {
   return (
-    <Suspense fallback={<Nav app={app} />}>
-      <NavWithUser app={app} />
+    <Suspense fallback={<Nav />}>
+      <NavWithUser />
     </Suspense>
   );
 }
