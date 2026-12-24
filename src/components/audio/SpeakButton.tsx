@@ -6,7 +6,7 @@ import { Snail, Volume2 } from "lucide-react";
 import { speak } from "@/lib/speech";
 import { cn } from "@/lib/utils";
 
-/** Plays text with the device voice (Lingoverse speaker button). `slow` plays at 0.6× speed. */
+/** Plays text with the device voice (Learning Era speaker button). `slow` plays at 0.6× speed. */
 export function SpeakButton({
   text,
   locale,

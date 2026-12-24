@@ -11,7 +11,7 @@ import { Bubble, SHAKE, type ExerciseProps } from "./shared";
 
 type Tile = { id: number; text: string; romanization?: string };
 
-/** Lingoverse sentence forge: tap tiles and they fly onto the answer line. */
+/** Learning Era sentence forge: tap tiles and they fly onto the answer line. */
 function Forge({
   tiles,
   placed,

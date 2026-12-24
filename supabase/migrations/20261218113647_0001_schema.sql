@@ -1,4 +1,4 @@
--- Lingua Doors — database schema, security (RLS) and game logic.
+-- Learning Era — database schema, security (RLS) and game logic.
 
 create table public.languages (
   code        text primary key,

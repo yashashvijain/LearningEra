@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ButtonHTMLAttributes, ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-/* Buttons use the Lingoverse 3D button styles from lingoverse.css. */
+/* Buttons use the Learning Era 3D button styles from learning-era.css. */
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "sm" | "md" | "lg";
 

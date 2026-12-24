@@ -1,7 +1,7 @@
 /* ------------------------------------------------------------------
    Scenes: the night-sky look of the home page carried to every other
    page. Landscapes, tinted page bodies, lesson panel, progress,
-   badges and leaderboard. Loaded after lingoverse.css.
+   badges and leaderboard. Loaded after learning-era.css.
 ------------------------------------------------------------------- */
 @layer components {
   .world-hero, .page-head, .lesson, .summary, .start {

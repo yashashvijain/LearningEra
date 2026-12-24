@@ -5,7 +5,7 @@ import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type
 import type { LanguageCode } from "@/content/types";
 
 /* Original layered landscapes, one per language world, plus "home" for shared pages.
-   Every layer is tinted from the world's colour (--c) in lingoverse.css. */
+   Every layer is tinted from the world's colour (--c) in learning-era.css. */
 
 export type ScapeName = LanguageCode | "home";
 

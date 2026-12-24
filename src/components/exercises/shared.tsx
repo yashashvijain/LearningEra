@@ -36,7 +36,7 @@ export function useNumberKeys(pick: (index: number) => void) {
   }, []);
 }
 
-/** Lingoverse answer buttons: pick one and it's checked straight away. */
+/** Learning Era answer buttons: pick one and it's checked straight away. */
 export function Options({
   options,
   answer,

@@ -12,7 +12,7 @@ import { Stars } from "@/components/lv/bits";
 import { recordLesson, type SaveResult } from "@/lib/actions/progress";
 
 
-/** Lingoverse lesson summary: confetti, stars and an XP count-up. */
+/** Learning Era lesson summary: confetti, stars and an XP count-up. */
 export function CompletionScreen({
   lesson,
   language,

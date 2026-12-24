@@ -3,8 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ------------------------------------------------------------------
-   Design tokens (Lingoverse palette). Tailwind names (bg-bg, text-muted,
-   bg-accent-strong ...) and the Lingoverse styles in lingoverse.css both
+   Design tokens (Learning Era palette). Tailwind names (bg-bg, text-muted,
+   bg-accent-strong ...) and the Learning Era styles in learning-era.css both
    read these. Brand: bright orange in light mode, soft yellow in dark.
 ------------------------------------------------------------------- */
 :root {

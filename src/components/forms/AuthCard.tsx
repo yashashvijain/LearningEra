@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-/** The Lingoverse "start" card used by every account screen. */
+/** The Learning Era "start" card used by every account screen. */
 export function AuthCard({
   title,
   intro,
@@ -11,7 +11,7 @@ export function AuthCard({
 }: {
   title: string;
   intro?: string;
-  /** Kept for compatibility; the Lingoverse card has no picture. */
+  /** Kept for compatibility; the Learning Era card has no picture. */
   art?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;

@@ -7,7 +7,7 @@ import { Illustration } from "@/components/illustrations/Illustration";
 import { SpeakButton } from "@/components/audio/SpeakButton";
 import { speak } from "@/lib/speech";
 
-/** A Lingoverse story card for one new word or sentence: tap to flip, hear it, then continue. */
+/** A Learning Era story card for one new word or sentence: tap to flip, hear it, then continue. */
 export function IntroCard({ item, language, onDone, last }: { item: VocabItem; language: Language; onDone: () => void; last: boolean }) {
   const [flipped, setFlipped] = useState(false);
   const isSentence = !!item.tokens?.length;

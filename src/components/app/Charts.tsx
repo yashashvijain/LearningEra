@@ -1,4 +1,4 @@
-/** XP per day as Lingoverse bars. */
+/** XP per day as Learning Era bars. */
 export function WeekBars({ data }: { data: { day: string; xp: number }[] }) {
   const max = Math.max(1, ...data.map((d) => d.xp));
   return (

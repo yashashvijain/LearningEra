@@ -1,6 +1,6 @@
 /** Brand settings. Rename the product here. */
 export const site = {
-  name: "Lingoverse",
+  name: "Learning Era",
   tagline: "Learn languages by building them",
   description:
     "Six language worlds with picture stories, native-script audio and interactive exercises. French, Spanish, Korean, Chinese, Japanese and English.",

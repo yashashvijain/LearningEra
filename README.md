@@ -1,8 +1,8 @@
-# Lingoverse
+# Learning Era
 
 **Learn languages by building them.**
 
-Lingoverse is a language-learning website where every language is its own illustrated world: French, Spanish, Korean, Chinese, Japanese and English.
+Learning Era is a language-learning website where every language is its own illustrated world: French, Spanish, Korean, Chinese, Japanese and English.
 
 ![The Japanese world, Kana Garden](docs/images/world.jpg)
 

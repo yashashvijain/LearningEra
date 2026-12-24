@@ -42,7 +42,7 @@ export function Logo() {
 
 export type NavUser = { displayName: string; currentStreak: number; totalXp: number; avatarUrl: string | null };
 
-/** The sticky Lingoverse bar, with its links in a menu that slides in from the left.
+/** The sticky Learning Era bar, with its links in a menu that slides in from the left.
  *  `user` is the signed-in learner, null for visitors, undefined while loading. */
 export function Nav({ user }: { user?: NavUser | null }) {
   const path = usePathname();

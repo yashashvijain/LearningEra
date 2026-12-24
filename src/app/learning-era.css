@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   Lingoverse design system (ported from the Lingoverse app).
+   Learning Era design system (ported from the Learning Era app).
    It lives in the "components" cascade layer: it beats Tailwind's base
    reset, and Tailwind utilities can still override it where used.
    Brand colour: --c (orange in light, soft yellow in dark). Each

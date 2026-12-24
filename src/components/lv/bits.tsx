@@ -1,8 +1,8 @@
-/* Small Lingoverse pieces shared across pages. */
+/* Small Learning Era pieces shared across pages. */
 
 const BADGE_COLORS = ["#e5383b", "#2563eb", "#0f9d8a", "#f59e0b", "#db2777", "#7c3aed"];
 
-/** A learner's badge: their picture, or a coloured tile with their initial (Lingoverse style). */
+/** A learner's badge: their picture, or a coloured tile with their initial (Learning Era style). */
 export function Badge({ name, size = 40, src }: { name: string; size?: number; src?: string | null }) {
   if (src)
     return (

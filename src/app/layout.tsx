@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Providers } from "@/components/Providers";
 import { site } from "@/config/site";
 import "./globals.css";
-import "./lingoverse.css";
+import "./learning-era.css";
 import "./scenes.css";
 
 export const metadata: Metadata = {
