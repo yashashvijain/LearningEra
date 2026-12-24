@@ -12,6 +12,7 @@ Learning Era is a language-learning website where every language is its own illu
 - **156 lessons** in **12 learning modes**, from picture matching to live conversations
 - **Wrong answers come back** until you get them right
 - **Audio** at normal or slow speed, with romanization for Japanese, Korean and Chinese
+- **Your own account and profile**, with a picture from your camera or gallery
 - **Daily progress, streaks, XP and badges** on your profile
 - **Leaderboard** with medals for the top three
 
