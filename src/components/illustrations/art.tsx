@@ -186,13 +186,6 @@ export const ART: Record<string, React.ReactNode> = {
       <path d="M50 18V6l8 3-8 3" fill={F} />
     </>
   ),
-  assistant: (
-    <>
-      <path d="M10 14h36a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4H26l-9 8v-8h-7a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4Z" fill={P} />
-      <path d="M20 28h0M28 28h0M36 28h0" strokeWidth="4" />
-      <path d="M54 6v8M50 10h8M56 26v4M54 28h4" />
-    </>
-  ),
   badge: (
     <>
       <path d="M22 36 16 56l8-4 4 8 5-16M42 36l6 20-8-4-4 8-5-16" fill={F} />

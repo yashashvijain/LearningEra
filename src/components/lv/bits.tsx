@@ -53,13 +53,3 @@ export function Loader() {
     </div>
   );
 }
-
-/** Honest marker for screens that show sample data before accounts are connected. */
-export function Notice({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <p className={`notice ${className}`}>
-      <b>Preview · </b>
-      {children}
-    </p>
-  );
-}

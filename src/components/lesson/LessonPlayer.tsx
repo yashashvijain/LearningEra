@@ -204,12 +204,9 @@ export function LessonPlayer({ lesson, language, exitHref, next }: { lesson: Les
                 {result.note && <span className="muted">{result.note}</span>}
                 {step.kind === "exercise" && step.ex.explanation && result.outcome !== "practice" && <span className="muted">{step.ex.explanation}</span>}
                 {result.outcome === "incorrect" && (
-                  <>
-                    <span className="muted">
-                      <b>You&apos;ll get this question again before the lesson ends.</b>
-                    </span>
-                    <Link href="/assistant">Ask the assistant why</Link>
-                  </>
+                  <span className="muted">
+                    <b>You&apos;ll get this question again before the lesson ends.</b>
+                  </span>
                 )}
               </div>
               <button type="button" className="btn btn-lg" onClick={() => advance(index)} autoFocus>

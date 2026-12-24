@@ -21,7 +21,6 @@ const APP_LINKS = [
   { href: "/learn", label: "Learn" },
   { href: "/modes", label: "Modes" },
   { href: "/leaderboard", label: "Leaderboard" },
-  { href: "/assistant", label: "Assistant" },
   { href: "/settings", label: "Settings" },
 ];
 

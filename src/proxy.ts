@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Pages that need an account. Lessons and worlds stay open so people can try before signing up. */
-const PRIVATE = ["/dashboard", "/profile", "/settings", "/onboarding", "/assistant"];
+const PRIVATE = ["/dashboard", "/profile", "/settings", "/onboarding"];
 /** Pages a signed-in learner doesn't need. */
 const GUEST_ONLY = ["/login", "/signup"];
 

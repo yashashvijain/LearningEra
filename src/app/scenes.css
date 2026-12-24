@@ -131,6 +131,7 @@
   .lesson-bar { background: rgba(255,255,255,.18); }
   .lesson-count, .lesson-head { color: #fff; }
   .combo { color: #ffc53d; }
+  .feedback .fb-text > span:not(.muted) { color: var(--ink); }
   .lesson-panel { align-self: flex-start; background: #fff; color: var(--ink); border-radius: 30px; padding: clamp(22px, 4vw, 40px) clamp(16px, 4vw, 40px); position: relative;
     box-shadow: 0 10px 0 color-mix(in srgb, var(--c) 45%, #000), 0 40px 80px rgba(0,0,0,.45);
     --card: color-mix(in srgb, var(--c) 9%, #fff); --card2: color-mix(in srgb, var(--c) 18%, #fff); --line: color-mix(in srgb, var(--c) 26%, #e6e2da);

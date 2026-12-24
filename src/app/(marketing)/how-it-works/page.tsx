@@ -22,10 +22,6 @@ const SECTIONS = [
     text: "Miss a question and it returns later in the same lesson with its answers reshuffled. The lesson only finishes once you've got every question right.",
   },
   {
-    title: "Help when you need it",
-    text: "When something doesn't make sense, the learning assistant can explain the grammar, give more examples, or practise a conversation with you, outside your lessons so they stay focused.",
-  },
-  {
     title: "Little and often",
     text: "Set a daily goal of five to twenty minutes. Streaks, XP, stars and badges keep track, and the leaderboard is there if you like a little friendly competition.",
   },
