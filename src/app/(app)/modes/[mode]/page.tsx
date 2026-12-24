@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Loader } from "@/components/lv/bits";
-import { MethodDemo } from "@/components/lv/Methods";
+import { PageHead } from "@/components/lv/PageHead";
 import { LANGUAGES, MODES, allModeLessons, getMode } from "@/content";
 import { WORLDS, worldStyle } from "@/content/worlds";
 import { getCompletedLessonIds } from "@/lib/auth";
@@ -19,13 +19,9 @@ export async function generateMetadata({ params }: PageProps<"/modes/[mode]">): 
 
 export default function ModePage({ params }: PageProps<"/modes/[mode]">) {
   return (
-    <section className="band">
-      <div className="wrap">
-        <Suspense fallback={<Loader />}>
-          <Mode params={params} />
-        </Suspense>
-      </div>
-    </section>
+    <Suspense fallback={<Loader />}>
+      <Mode params={params} />
+    </Suspense>
   );
 }
 
@@ -37,25 +33,18 @@ async function Mode({ params }: Pick<PageProps<"/modes/[mode]">, "params">) {
 
   return (
     <>
-      <nav className="mode-tabs" aria-label="Learning modes">
-        {MODES.map((m) => (
-          <Link key={m.id} href={`/modes/${m.id}`} aria-current={m.id === mode.id ? "page" : undefined}>
-            {m.name}
-          </Link>
-        ))}
-      </nav>
+      <PageHead kicker="Learning mode" title={mode.name} sub={`${mode.text} Two lessons in every language. Pick one to start.`}>
+        <nav className="mode-tabs" aria-label="Learning modes">
+          {MODES.map((m) => (
+            <Link key={m.id} href={`/modes/${m.id}`} aria-current={m.id === mode.id ? "page" : undefined}>
+              {m.name}
+            </Link>
+          ))}
+        </nav>
+      </PageHead>
 
-      <div className="grid-2" style={{ alignItems: "center", marginBottom: 40 }}>
-        <div>
-          <p className="kicker">Learning mode</p>
-          <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)", margin: "0 0 10px" }}>{mode.name}</h1>
-          <p className="sub">{mode.text} Two lessons in every language. Pick one to start.</p>
-        </div>
-        <div className="method" aria-hidden style={{ maxWidth: 420 }}>
-          <MethodDemo id={mode.id} />
-        </div>
-      </div>
-
+      <section className="band tinted">
+      <div className="wrap">
       <div className="mode-langs">
         {LANGUAGES.map((l) => (
           <section key={l.code} id={l.code} className="mode-lang" style={worldStyle(l.code)} aria-labelledby={`${l.code}-h`}>
@@ -91,6 +80,8 @@ async function Mode({ params }: Pick<PageProps<"/modes/[mode]">, "params">) {
           </section>
         ))}
       </div>
+      </div>
+      </section>
     </>
   );
 }

@@ -8,7 +8,7 @@ import { motion } from "framer-motion";
 import { Illustration } from "@/components/illustrations/Illustration";
 import { SpeakButton } from "@/components/audio/SpeakButton";
 import { canSpeak, speak } from "@/lib/speech";
-import { Bubble, Options, SHAKE, fmt, type ExerciseProps } from "./shared";
+import { Bubble, Options, SHAKE, fmt, useNumberKeys, type ExerciseProps } from "./shared";
 
 export function ImageToWord({ ex, language, locked, submit }: ExerciseProps<"image_to_word">) {
   return (
@@ -29,6 +29,12 @@ export function ImageToWord({ ex, language, locked, submit }: ExerciseProps<"ima
 
 export function WordToImage({ ex, language, locked, submit }: ExerciseProps<"word_to_image">) {
   const [picked, setPicked] = useState<number | null>(null);
+  const pick = (i: number) => {
+    if (locked || picked != null || i >= ex.options.length) return;
+    setPicked(i);
+    submit(i === ex.answer ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.options[ex.answer].label });
+  };
+  useNumberKeys(pick);
   return (
     <div>
       <Bubble>
@@ -55,11 +61,11 @@ export function WordToImage({ ex, language, locked, submit }: ExerciseProps<"wor
               transition={{ delay: picked == null ? i * 0.06 : 0 }}
               whileHover={picked == null ? { y: -3 } : {}}
               whileTap={{ scale: 0.97 }}
-              onClick={() => {
-                setPicked(i);
-                submit(i === ex.answer ? { outcome: "correct" } : { outcome: "incorrect", solution: ex.options[ex.answer].label });
-              }}
+              onClick={() => pick(i)}
             >
+              <span className="opt-key" aria-hidden>
+                {i + 1}
+              </span>
               <Illustration name={o.illustration} size={92} />
             </motion.button>
           );

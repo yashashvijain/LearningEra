@@ -2,53 +2,58 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Illustration } from "@/components/illustrations/Illustration";
+import { BadgeArt } from "@/components/app/BadgeArt";
 import { WeekBars } from "@/components/app/Charts";
 import { SpeakButton } from "@/components/audio/SpeakButton";
 import { Flame, Loader } from "@/components/lv/bits";
+import { PageHead } from "@/components/lv/PageHead";
 import { WorldCards } from "@/components/lv/WorldCards";
-import { LANGUAGES, allLessons, findLesson, getCoreCourse, getLanguage } from "@/content";
+import { LANGUAGES, allLessons, allModeLessons, findLesson, getCoreCourse, getLanguage } from "@/content";
 import { WORLDS, worldStyle } from "@/content/worlds";
-import { achievementsFor, getActivity, requireLearner } from "@/lib/auth";
+import { badgesFor, getActivity, requireLearner } from "@/lib/auth";
 import { formatNumber } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Home" };
 
 export default function DashboardPage() {
   return (
-    <section className="band">
+    <>
+    <Suspense fallback={<Loader />}>
+      <Dashboard />
+    </Suspense>
+    <section className="band tinted">
       <div className="wrap">
-        <Suspense fallback={<Loader />}>
-          <Dashboard />
-        </Suspense>
         <h2>All worlds</h2>
-        <WorldCards items={LANGUAGES.map((language) => ({ language, ready: allLessons().filter((l) => l.language === language.code).length }))} />
+        <WorldCards items={LANGUAGES.map((language) => ({ language, ready: [...allLessons(), ...allModeLessons()].filter((l) => l.language === language.code).length }))} />
       </div>
     </section>
+    </>
   );
 }
 
 async function Dashboard() {
   const me = await requireLearner("/dashboard");
-  const activity = await getActivity();
+  const activity = await getActivity(me);
   const lang = getLanguage(me.activeLanguage ?? "ja")!;
   const course = getCoreCourse(lang.code);
   // The first written lesson not finished yet, else the first lesson to repeat.
   const slots = course.topics.flatMap((t) => t.lessons.map((s) => ({ topic: t, slot: s }))).filter((x) => x.slot.content);
   const next = slots.find((x) => !activity.completed.has(x.slot.id)) ?? slots[0];
-  const recent = activity.history[0] ? findLesson(activity.history[0].lessonId) : null;
+  const recent = activity.completions[0] ? findLesson(activity.completions[0].lessonId) : null;
   const recentVocab = recent ? recent.lesson.vocab.filter((v) => !v.tokens).slice(0, 4) : [];
   const recentLang = recent ? getLanguage(recent.language)! : null;
   const goalPct = Math.min(100, (activity.minutesToday / me.dailyGoalMinutes) * 100);
-  const achievements = achievementsFor(me);
+  // Closest to the next level first.
+  const badges = badgesFor(me, activity.completions)
+    .filter((b) => b.next !== null)
+    .sort((a, b) => b.value / b.next! - a.value / a.next!)
+    .slice(0, 4);
 
   return (
     <>
-      <div className="profile-head">
-        <div>
-          <p className="sub" style={{ margin: 0 }}>Good to see you,</p>
-          <h1>{me.displayName}</h1>
-        </div>
-      </div>
+      <PageHead kicker="Good to see you" title={me.displayName} sub="Pick up where you left off, or try something new today." />
+      <section className="band-tight tinted" style={{ paddingBottom: 0 }}>
+      <div className="wrap">
 
       {next && (
         <div className="continue" style={worldStyle(lang.code)}>
@@ -151,30 +156,33 @@ async function Dashboard() {
           )}
         </div>
         <div className="panel">
-          <h2>Achievements</h2>
-          <ul className="achievements">
-            {achievements.slice(0, 4).map((a) => (
-              <li key={a.id} className={`ach ${a.earned ? "" : "off"}`}>
-                <span className="medal">
-                  <Illustration name={a.icon} size={30} />
+          <h2>Next badges</h2>
+          <ul className="rows">
+            {badges.map((b) => (
+              <li key={b.id}>
+                <BadgeArt badge={b} size={44} />
+                <span className="grow">
+                  <b>{b.title}</b>
+                  <small>{b.text}</small>
                 </span>
-                <span>
-                  <b>{a.title}</b>
-                  <small>{a.earned ? "Earned" : "Locked"}</small>
-                </span>
+                <b>
+                  {formatNumber(b.value)}/{formatNumber(b.next!)}
+                </b>
               </li>
             ))}
           </ul>
           <p style={{ marginTop: 16, display: "flex", gap: 18 }}>
-            <Link href="/profile" className="text-link">
-              Profile
+            <Link href="/profile/badges" className="text-link">
+              All badges
             </Link>
-            <Link href="/leaderboard" className="text-link">
-              Leaderboard
+            <Link href="/profile/progress" className="text-link">
+              Daily progress
             </Link>
           </p>
         </div>
       </div>
+      </div>
+      </section>
     </>
   );
 }

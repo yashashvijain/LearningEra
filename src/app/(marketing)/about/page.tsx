@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/components/lv/PageHead";
 import Link from "next/link";
 import { site } from "@/config/site";
 
@@ -6,12 +7,10 @@ export const metadata: Metadata = { title: "About" };
 
 export default function AboutPage() {
   return (
-    <section className="band">
+    <>
+    <PageHead kicker="About" title={<>Why we built {site.name}</>} />
+    <section className="band tinted">
       <div className="wrap prose">
-        <p className="kicker" style={{ color: "var(--accent-ink)" }}>
-          About
-        </p>
-        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Why we built {site.name}</h1>
         <p>
           Learning a language should feel like exploring, not like homework. So every language is a world of its own: you
           meet each word with a picture and a voice, then build it, hear it and use it until it sticks.
@@ -29,5 +28,6 @@ export default function AboutPage() {
         </Link>
       </div>
     </section>
+    </>
   );
 }

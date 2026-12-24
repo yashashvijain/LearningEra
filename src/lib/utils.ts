@@ -11,3 +11,8 @@ export function formatMinutes(total: number) {
   const m = total % 60;
   return h ? `${h} h ${m} min` : `${m} min`;
 }
+
+/** "45 sec", "6 min" or "1 h 5 min". */
+export function formatSeconds(s: number) {
+  return s < 60 ? `${s} sec` : formatMinutes(Math.round(s / 60));
+}

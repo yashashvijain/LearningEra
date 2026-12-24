@@ -3,6 +3,7 @@ import { Providers } from "@/components/Providers";
 import { site } from "@/config/site";
 import "./globals.css";
 import "./lingoverse.css";
+import "./scenes.css";
 
 export const metadata: Metadata = {
   title: { default: `${site.name} — ${site.tagline}`, template: `%s · ${site.name}` },

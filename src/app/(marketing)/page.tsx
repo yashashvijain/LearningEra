@@ -3,7 +3,7 @@ import { MethodGrid } from "@/components/lv/MethodGrid";
 import { METHODS } from "@/components/lv/methods-data";
 import { WorldCards } from "@/components/lv/WorldCards";
 import { Faq } from "@/components/marketing/Faq";
-import { LANGUAGES, allLessons } from "@/content";
+import { LANGUAGES, allLessons, allModeLessons } from "@/content";
 
 const FLOW: [string, string][] = [
   ["Discover", "Story cards introduce each new word or sentence with a picture, a voice and a word-by-word breakdown."],
@@ -13,7 +13,7 @@ const FLOW: [string, string][] = [
 ];
 
 export default function HomePage() {
-  const lessons = allLessons();
+  const lessons = [...allLessons(), ...allModeLessons()];
   const ready = (code: string) => lessons.filter((l) => l.language === code).length;
 
   return (

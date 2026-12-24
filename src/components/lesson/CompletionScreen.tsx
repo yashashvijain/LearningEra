@@ -6,6 +6,8 @@ import { animate, motion } from "framer-motion";
 import confetti from "canvas-confetti";
 import type { Language, Lesson } from "@/content/types";
 import { WORLDS, worldStyle } from "@/content/worlds";
+import { BadgeArt } from "@/components/app/BadgeArt";
+import { Scape } from "@/components/lv/Scape";
 import { Stars } from "@/components/lv/bits";
 import { recordLesson, type SaveResult } from "@/lib/actions/progress";
 
@@ -45,7 +47,7 @@ export function CompletionScreen({
   useEffect(() => {
     if (sent.current) return;
     sent.current = true;
-    recordLesson(lesson.id, graded ? correct : 1, Math.max(graded, 1), seconds).then(setSave, () => setSave({ saved: false, reason: "error" }));
+    recordLesson(lesson.id, graded ? correct : 1, Math.max(graded, 1), seconds, Intl.DateTimeFormat().resolvedOptions().timeZone).then(setSave, () => setSave({ saved: false, reason: "error" }));
   }, [lesson.id, correct, graded, seconds]);
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export function CompletionScreen({
 
   return (
     <main id="main" className="summary" style={worldStyle(language.code)}>
+      <Scape name={language.code} fixed />
       <motion.div className="summary-card" initial={{ scale: 0.8, opacity: 0, y: 40 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 160, damping: 16 }}>
         <motion.div className="summary-icon" initial={{ rotateY: 0 }} animate={{ rotateY: 360 }} transition={{ duration: 1.2, delay: 0.2 }} lang={language.code} aria-hidden>
           {language.glyph}
@@ -112,6 +115,23 @@ export function CompletionScreen({
               </li>
             ))}
           </ul>
+        )}
+
+        {save?.saved && save.badges.length > 0 && (
+          <div className="new-badges" role="status">
+            {save.badges.map((b) => (
+              <motion.div key={b.id} className="new-badge" initial={{ scale: 0.7, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: "spring", delay: 0.2 }}>
+                <BadgeArt badge={b} size={52} />
+                <span>
+                  <small>New badge</small>
+                  <b>
+                    {b.title}
+                    {b.tiers.length > 1 && `, level ${b.level}`}
+                  </b>
+                </span>
+              </motion.div>
+            ))}
+          </div>
         )}
 
         <p className="step-hint" role="status" style={{ marginTop: 18 }}>

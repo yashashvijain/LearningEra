@@ -1,7 +1,10 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { LanguageCode } from "@/content/types";
+import { findLesson } from "@/content";
+import { computeBadges, type Completion, type LearnerBadge } from "@/lib/badges";
 
 export type Learner = {
   id: string;
@@ -18,6 +21,8 @@ export type Learner = {
   dailyGoalMinutes: number;
   activeLanguage: LanguageCode | null;
   joined: string;
+  joinedAt: string;
+  timeZone: string;
   languages: { code: LanguageCode; xp: number }[];
 };
 
@@ -29,8 +34,8 @@ function levelInfo(xp: number) {
   return { level, xpIntoLevel: xp - start, xpForNextLevel: next - start };
 }
 
-/** The signed-in learner, or null. Reads cookies, so call it inside a <Suspense> boundary. */
-export async function getLearner(): Promise<Learner | null> {
+/** The signed-in learner, or null, always read fresh. */
+export async function loadLearner(): Promise<Learner | null> {
   const supabase = await createClient();
   const {
     data: { user },
@@ -39,7 +44,7 @@ export async function getLearner(): Promise<Learner | null> {
   const [{ data: p }, { data: langs }] = await Promise.all([
     supabase
       .from("profiles")
-      .select("username, display_name, total_xp, lessons_completed, total_seconds, current_streak, longest_streak, daily_goal, active_language, created_at")
+      .select("username, display_name, total_xp, lessons_completed, total_seconds, current_streak, longest_streak, daily_goal, active_language, timezone, created_at")
       .eq("id", user.id)
       .maybeSingle(),
     supabase.from("user_languages").select("language_code, xp").eq("user_id", user.id).order("started_at"),
@@ -57,10 +62,15 @@ export async function getLearner(): Promise<Learner | null> {
     longestStreak: p?.longest_streak ?? 0,
     dailyGoalMinutes: p?.daily_goal ?? 10,
     activeLanguage: (p?.active_language as LanguageCode | null) ?? null,
+    joinedAt: p?.created_at ?? user.created_at,
+    timeZone: safeTimeZone(p?.timezone) ?? "UTC",
     joined: new Date(p?.created_at ?? user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
     languages: (langs ?? []).map((l) => ({ code: l.language_code as LanguageCode, xp: l.xp })),
   };
 }
+
+/** The signed-in learner, or null, read once per request. Reads cookies, so call it inside a <Suspense> boundary. */
+export const getLearner = cache(loadLearner);
 
 /** Like getLearner, but sends visitors to the login page. */
 export async function requireLearner(next = "/dashboard"): Promise<Learner> {
@@ -69,56 +79,90 @@ export async function requireLearner(next = "/dashboard"): Promise<Learner> {
   return learner;
 }
 
+/** The time zone if the runtime knows it, else null. */
+export function safeTimeZone(tz: unknown): string | null {
+  if (typeof tz !== "string" || !tz || tz.length > 64) return null;
+  try {
+    new Intl.DateTimeFormat("en", { timeZone: tz });
+    return tz;
+  } catch {
+    return null;
+  }
+}
+
+/** Date (YYYY-MM-DD) and time of a moment in a time zone. */
+export function localMoment(at: Date, timeZone: string) {
+  const p = Object.fromEntries(
+    new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
+      .formatToParts(at)
+      .map((x) => [x.type, x.value]),
+  );
+  return { day: `${p.year}-${p.month}-${p.day}`, hour: Number(p.hour), time: `${p.hour}:${p.minute}` };
+}
+
+const PAGE = 1000;
+
+/** Every lesson the learner has finished, newest first (RLS limits the query to their rows). */
+export async function loadCompletions(me: Learner): Promise<Completion[]> {
+  const supabase = await createClient();
+  const out: Completion[] = [];
+  for (let from = 0; from < 20 * PAGE; from += PAGE) {
+    const { data, error } = await supabase
+      .from("lesson_completions")
+      .select("lesson_id, completed_at, correct, total, seconds, xp")
+      .eq("user_id", me.id)
+      .order("completed_at", { ascending: false })
+      .order("id", { ascending: false })
+      .range(from, from + PAGE - 1);
+    if (error) throw new Error("Couldn't load your lessons.");
+    for (const c of data) {
+      out.push({ lessonId: c.lesson_id, ...localMoment(new Date(c.completed_at), me.timeZone), correct: c.correct, total: c.total, seconds: c.seconds, xp: c.xp });
+    }
+    if (data.length < PAGE) break;
+  }
+  return out;
+}
+
+export const getCompletions = cache(loadCompletions);
+
 export type Activity = {
+  today: string;
   week: { day: string; xp: number }[];
-  /** Minutes per day for the last 84 days, oldest first. */
-  calendar: number[];
-  history: { lessonId: string; when: string; correct: number; total: number; xp: number }[];
+  completions: Completion[];
   /** Every lesson the learner has finished at least once. */
   completed: Set<string>;
   minutesToday: number;
 };
 
 const DAY = 86_400_000;
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-/** The learner's own activity (RLS limits every query to their rows). */
-export async function getActivity(): Promise<Activity> {
-  const supabase = await createClient();
-  const today = new Date();
-  const since = new Date(today.getTime() - 83 * DAY);
-  const [{ data: days }, { data: done }, { data: ids }] = await Promise.all([
-    supabase.from("daily_activity").select("activity_date, xp, seconds").gte("activity_date", iso(since)),
-    supabase.from("lesson_completions").select("lesson_id, completed_at, correct, total, xp").order("completed_at", { ascending: false }).limit(8),
-    supabase.from("lesson_completions").select("lesson_id").limit(2000),
-  ]);
-  const byDate = new Map((days ?? []).map((d) => [d.activity_date as string, d]));
-  const calendar = Array.from({ length: 84 }, (_, i) => Math.round((byDate.get(iso(new Date(since.getTime() + i * DAY)))?.seconds ?? 0) / 60));
-  // Monday → Sunday of the current week.
-  const monday = new Date(today.getTime() - ((today.getUTCDay() + 6) % 7) * DAY);
-  const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => ({
-    day,
-    xp: byDate.get(iso(new Date(monday.getTime() + i * DAY)))?.xp ?? 0,
-  }));
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
-  const history = (done ?? []).map((c) => {
-    const daysAgo = Math.round((Date.parse(iso(today)) - Date.parse(String(c.completed_at).slice(0, 10))) / DAY);
-    const when = rtf.format(-daysAgo, "day");
-    return { lessonId: c.lesson_id, when: when[0].toUpperCase() + when.slice(1), correct: c.correct, total: c.total, xp: c.xp };
-  });
-  return { week, calendar, history, completed: new Set((ids ?? []).map((r) => r.lesson_id as string)), minutesToday: calendar[83] };
+export async function getActivity(me: Learner): Promise<Activity> {
+  const completions = await getCompletions(me);
+  const today = localMoment(new Date(), me.timeZone).day;
+  const xpByDay = new Map<string, number>();
+  for (const c of completions) xpByDay.set(c.day, (xpByDay.get(c.day) ?? 0) + c.xp);
+  // Monday to Sunday of the current week.
+  const now = Date.parse(today);
+  const monday = now - ((new Date(now).getUTCDay() + 6) % 7) * DAY;
+  const week = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((day, i) => ({ day, xp: xpByDay.get(new Date(monday + i * DAY).toISOString().slice(0, 10)) ?? 0 }));
+  const secondsToday = completions.reduce((n, c) => (c.day === today ? n + c.seconds : n), 0);
+  return { today, week, completions, completed: new Set(completions.map((c) => c.lessonId)), minutesToday: Math.round(secondsToday / 60) };
 }
 
-/** Achievements worked out from the learner's real totals. */
-export function achievementsFor(l: Learner) {
-  return [
-    { id: "first-steps", title: "First steps", text: "Complete your first lesson.", earned: l.lessonsCompleted >= 1, icon: "steps" },
-    { id: "ten-lessons", title: "Getting serious", text: "Complete 10 lessons.", earned: l.lessonsCompleted >= 10, icon: "book" },
-    { id: "xp-100", title: "Hundred club", text: "Earn 100 XP.", earned: l.totalXp >= 100, icon: "badge" },
-    { id: "streak-7", title: "One week", text: "Keep a 7-day streak.", earned: l.longestStreak >= 7, icon: "calendar" },
-    { id: "hour", title: "Hour of practice", text: "Spend 60 minutes learning.", earned: l.minutesLearned >= 60, icon: "target" },
-    { id: "polyglot", title: "Second language", text: "Study a second language.", earned: l.languages.length >= 2, icon: "globe" },
-  ];
+/** Badges from the learner's real records. */
+export function badgesFor(me: Learner, completions: Completion[]): LearnerBadge[] {
+  return computeBadges({
+    completions,
+    totalXp: me.totalXp,
+    lessonsCompleted: me.lessonsCompleted,
+    longestStreak: me.longestStreak,
+    dailyGoalMinutes: me.dailyGoalMinutes,
+    today: localMoment(new Date(), me.timeZone).day,
+    lookup: (id) => {
+      const f = findLesson(id);
+      return f && { language: f.language, mode: f.mode, words: f.lesson.vocab.filter((v) => !v.tokens).map((v) => v.text) };
+    },
+  });
 }
 
 /** Lessons the visitor has finished (empty for visitors who aren't signed in). */

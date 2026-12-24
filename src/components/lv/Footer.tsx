@@ -21,6 +21,7 @@ export function Footer() {
         </div>
         <div className="footer-links">
           <Link href="/languages">All worlds</Link>
+          <Link href="/leaderboard">Leaderboard</Link>
           <Link href="/how-it-works">How it works</Link>
           <Link href="/about">About</Link>
           <Link href="/signup">Create an account</Link>

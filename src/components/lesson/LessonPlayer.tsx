@@ -12,11 +12,14 @@ import type { Result } from "@/components/exercises/shared";
 import { AudioComprehension, FillBlank, ImageToWord, Listening, MultipleChoice, WordToImage } from "@/components/exercises/ChoiceExercises";
 import { Arrange, SentenceBuild, Translate } from "@/components/exercises/BuildExercises";
 import { Conversation, Flashcards, Pronunciation } from "@/components/exercises/PracticeExercises";
+import { METHODS } from "@/components/lv/methods-data";
+import { Scape, TileField } from "@/components/lv/Scape";
 import { shuffleForRetry } from "@/lib/shuffle-exercise";
 
 type Step = ({ kind: "intro"; item: VocabItem } | { kind: "exercise"; ex: Exercise }) & { attempt: number };
 type Common = { lesson: Lesson; language: Language; locked: boolean; submit: (r: Result) => void };
 
+const MODE_NAME = Object.fromEntries(METHODS.map((m) => [m.id, m.name])) as Record<Exercise["type"], string>;
 const PRAISE = ["Nice!", "Brilliant!", "Spot on!", "You got it!", "Excellent!", "Perfect!"];
 
 function renderExercise(ex: Exercise, p: Common) {
@@ -134,6 +137,8 @@ export function LessonPlayer({ lesson, language, exitHref, next }: { lesson: Les
 
   return (
     <div className="lesson" style={worldStyle(language.code)}>
+      <Scape name={language.code} fixed />
+      <TileField tiles={WORLDS[language.code].glyphs.slice(0, 8).map((ch) => ({ ch, lang: language.code }))} />
       <header className="lesson-top">
         <Link href={exitHref} className="close" aria-label="Leave lesson">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
@@ -160,7 +165,8 @@ export function LessonPlayer({ lesson, language, exitHref, next }: { lesson: Les
 
       <main id="main" className="lesson-stage">
         <AnimatePresence mode="wait">
-          <motion.div key={index} className="step" initial={{ opacity: 0, x: 60 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -60 }} transition={{ duration: 0.3 }}>
+          <motion.div key={index} className="step lesson-panel" initial={{ opacity: 0, x: 80, rotate: 1.5 }} animate={{ opacity: 1, x: 0, rotate: 0 }} exit={{ opacity: 0, x: -80, rotate: -1.5 }} transition={{ duration: 0.3 }}>
+            <span className="step-chip">{step.kind === "intro" ? "Discover" : MODE_NAME[step.ex.type]}</span>
             {retrying && (
               <p className="retry-tag">
                 <RotateCcw size={14} aria-hidden /> Let&apos;s try this one again

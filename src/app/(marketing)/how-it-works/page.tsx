@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/components/lv/PageHead";
 import Link from "next/link";
 
 export const metadata: Metadata = { title: "How it works" };
@@ -32,10 +33,10 @@ const SECTIONS = [
 
 export default function HowItWorksPage() {
   return (
-    <section className="band">
+    <>
+    <PageHead title="How it works" sub="Look, listen, practise, then use it. Every lesson follows the same rhythm." />
+    <section className="band tinted">
       <div className="wrap">
-        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>How it works</h1>
-        <p className="sub">Look, listen, practise, then use it. Every lesson follows the same rhythm.</p>
         <ol className="steps">
           {SECTIONS.map((s) => (
             <li key={s.title}>
@@ -49,5 +50,6 @@ export default function HowItWorksPage() {
         </Link>
       </div>
     </section>
+    </>
   );
 }

@@ -11,6 +11,7 @@ import { Badge, Flame } from "./bits";
 const SITE_LINKS = [
   { href: "/#worlds", label: "Worlds" },
   { href: "/#modes", label: "Modes" },
+  { href: "/leaderboard", label: "Leaderboard" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/about", label: "About" },
 ];
@@ -94,6 +95,8 @@ export function Nav({ app = false, user }: { app?: boolean; user?: NavUser | nul
             <>
               <Link href="/dashboard">My dashboard</Link>
               <Link href="/profile">Profile</Link>
+              <Link href="/profile/progress">Daily progress</Link>
+              <Link href="/profile/badges">Badges</Link>
             </>
           ) : (
             <>

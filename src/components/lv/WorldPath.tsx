@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
+import { Illustration } from "@/components/illustrations/Illustration";
 import { LockIcon } from "./bits";
 
 export type PathNode = {
@@ -14,7 +15,7 @@ export type PathNode = {
   kinds: string[];
   href: string | null;
 };
-export type PathTopic = { id: string; index: number; title: string; description: string; done: number; total: number; nodes: PathNode[] };
+export type PathTopic = { id: string; index: number; title: string; description: string; illustration: string; done: number; total: number; nodes: PathNode[] };
 
 const MotionLink = motion.create(Link);
 
@@ -27,11 +28,16 @@ export function WorldPath({ topics, lang }: { topics: PathTopic[]; lang: string 
         <li key={t.id} style={{ listStyle: "none" }}>
           <div className="path-topic">
             <div>
-              <small>
-                Topic {t.index} · {t.done}/{t.total} done
-              </small>
-              <strong>{t.title}</strong>
-              <p>{t.description}</p>
+              <span className="pt-art">
+                <Illustration name={t.illustration} size={44} />
+              </span>
+              <span>
+                <small>
+                  Topic {t.index} · {t.done}/{t.total} done
+                </small>
+                <strong>{t.title}</strong>
+                <span className="pt-text">{t.description}</span>
+              </span>
             </div>
           </div>
           <ol style={{ listStyle: "none", padding: 0, margin: 0 }}>

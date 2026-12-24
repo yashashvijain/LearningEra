@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import type { Choice, Exercise, Language, Lesson } from "@/content/types";
 
@@ -18,6 +18,23 @@ export type ExerciseProps<T extends Exercise["type"]> = {
 export const fmt = (c: Choice) => (c.romanization ? `${c.text} (${c.romanization})` : c.text);
 
 export const SHAKE = { x: [0, -10, 10, -6, 6, 0] };
+
+/** Lets learners press 1, 2, 3… to choose the answer with that number. */
+export function useNumberKeys(pick: (index: number) => void) {
+  const ref = useRef(pick);
+  useEffect(() => {
+    ref.current = pick;
+  });
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      const n = Number(e.key);
+      if (Number.isInteger(n) && n >= 1) ref.current(n - 1);
+    };
+    window.addEventListener("keydown", k);
+    return () => window.removeEventListener("keydown", k);
+  }, []);
+}
 
 /** Lingoverse answer buttons: pick one and it's checked straight away. */
 export function Options({
@@ -38,6 +55,13 @@ export function Options({
   onSelect?: (index: number) => void;
 }) {
   const [picked, setPicked] = useState<number | null>(null);
+  const pick = (n: number) => {
+    if (locked || picked != null || n >= options.length) return;
+    setPicked(n);
+    onSelect?.(n);
+    onPick(n === answer, n);
+  };
+  useNumberKeys(pick);
   return (
     <div className={`options ${one ? "one" : ""}`}>
       {options.map((o, n) => {
@@ -53,11 +77,7 @@ export function Options({
             transition={{ delay: picked == null ? n * 0.06 : 0 }}
             whileHover={picked == null && !locked ? { y: -3 } : {}}
             whileTap={{ scale: 0.97 }}
-            onClick={() => {
-              setPicked(n);
-              onSelect?.(n);
-              onPick(n === answer, n);
-            }}
+            onClick={() => pick(n)}
           >
             <span className="opt-key" aria-hidden>
               {n + 1}

@@ -51,14 +51,14 @@ async function LanguageDetail({ params }: Pick<PageProps<"/languages/[lang]">, "
           </b>
         </p>
         <div className="world-actions">
-          <Link href={`/learn/${language.code}`} className="btn btn-lg btn-light">
+          <Link href={`/learn/${language.code}`} className="btn btn-lg">
             Enter world
           </Link>
-          <Link href={`/signup?lang=${language.code}`}>Create a profile</Link>
+          <Link href={`/signup?lang=${language.code}`} className="btn btn-lg btn-ghost">Create a profile</Link>
         </div>
       </WorldHero>
 
-      <section className="band">
+      <section className="band tinted">
         <div className="wrap">
           <h2>Choose your course</h2>
           <p className="sub">Short illustrated lessons with audio, from your first hello to everyday conversations.</p>
@@ -97,7 +97,9 @@ async function LanguageDetail({ params }: Pick<PageProps<"/languages/[lang]">, "
               <ol className="topic-grid">
                 {core.topics.map((t, i) => (
                   <li key={t.id}>
-                    <Illustration name={t.illustration} size={44} />
+                    <span className="tg-art">
+                      <Illustration name={t.illustration} size={40} />
+                    </span>
                     <span>
                       <b>
                         {i + 1}. {t.title}

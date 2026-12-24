@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
+import { PageHead } from "@/components/lv/PageHead";
 import { WorldCards } from "@/components/lv/WorldCards";
-import { LANGUAGES, allLessons } from "@/content";
+import { LANGUAGES, allLessons, allModeLessons } from "@/content";
 
 export const metadata: Metadata = { title: "Languages" };
 
 export default function LanguagesPage() {
-  const lessons = allLessons();
+  const lessons = [...allLessons(), ...allModeLessons()];
   return (
-    <section className="band">
-      <div className="wrap">
-        <h1 style={{ fontSize: "clamp(36px, 5vw, 56px)" }}>Pick your world</h1>
-        <p className="sub">
-          Each language has a structured beginner course. Japanese, Korean and Chinese also have a writing course to help you read.
-        </p>
-        <WorldCards items={LANGUAGES.map((language) => ({ language, ready: lessons.filter((l) => l.language === language.code).length }))} />
-      </div>
-    </section>
+    <>
+      <PageHead kicker="Six languages, six worlds" title="Pick your world" sub="Each world has its own landscape, its own colour and its own lessons, from your first hello onwards." />
+      <section className="band tinted">
+        <div className="wrap">
+          <WorldCards items={LANGUAGES.map((language) => ({ language, ready: lessons.filter((l) => l.language === language.code).length }))} />
+        </div>
+      </section>
+    </>
   );
 }
