@@ -111,7 +111,7 @@ async function Programme({ params }: Pick<PageProps<"/learn/[lang]">, "params">)
         </div>
       </WorldHero>
 
-      <section className="band tinted">
+      <section className="path-clip band tinted">
         <div className="wrap">
           <h2>Your path</h2>
           <p className="sub">

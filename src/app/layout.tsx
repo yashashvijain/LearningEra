@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 const FONTS =
-  "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700&family=Noto+Sans+KR:wght@500;700&family=Noto+Sans+SC:wght@500;700&display=swap";
+  "https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

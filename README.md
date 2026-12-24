@@ -17,6 +17,7 @@ Learning Era is a language-learning website where every language is its own illu
 - **Your own account and profile**, with a picture from your camera or gallery
 - **Daily progress, streaks, XP and badges** on your profile
 - **Leaderboard** with medals for the top three
+- **Works on phones, tablets and computers**
 
 ![A lesson in the French world](docs/images/lesson.jpg)
 

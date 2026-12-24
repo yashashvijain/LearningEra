@@ -29,9 +29,9 @@ export async function proxy(request: NextRequest) {
   });
 
   // Refreshes the session if needed. Must run before any redirect decision.
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // The signature is checked here, without asking the database on every click.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims;
 
   const starts = (list: string[]) => list.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   if (!user && starts(PRIVATE)) {

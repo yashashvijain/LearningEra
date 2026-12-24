@@ -29,11 +29,19 @@ export function SignupForm() {
   );
 }
 
-export function LoginForm({ next, linkError }: { next?: string; linkError?: boolean }) {
+/** Why an email link brought them here instead of signing them in. */
+const LINK_NOTICES: Record<string, { tone: "error" | "info"; text: string }> = {
+  link: { tone: "error", text: "That link has expired or was already used. Log in, or ask for a new link." },
+  confirmed: { tone: "info", text: "Your email should be confirmed now. Log in to continue." },
+  browser: { tone: "error", text: "Open the reset link in the same browser you asked for it from, or ask for a new one here." },
+};
+
+export function LoginForm({ next, notice }: { next?: string; notice?: string }) {
   const [state, action, pending] = useActionState(signIn, EMPTY);
+  const link = notice && Object.hasOwn(LINK_NOTICES, notice) ? LINK_NOTICES[notice] : null;
   return (
     <form action={action} noValidate className="space-y-4">
-      {linkError && !state.message && <FormNotice tone="error">That link has expired or was already used. Log in, or ask for a new link.</FormNotice>}
+      {link && !state.message && <FormNotice tone={link.tone}>{link.text}</FormNotice>}
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Email" name="email" type="email" autoComplete="email" defaultValue={state.values?.email} error={state.errors?.email} />
       <div>

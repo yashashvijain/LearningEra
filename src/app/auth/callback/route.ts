@@ -11,6 +11,9 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) return NextResponse.redirect(new URL(next, origin));
+    // A code means the link itself was good, but it can only sign in the browser that asked for it.
+    // A new learner's email is confirmed by now, so they can simply log in.
+    return NextResponse.redirect(new URL(`/login?error=${next === "/reset-password" ? "browser" : "confirmed"}`, origin));
   }
   return NextResponse.redirect(new URL("/login?error=link", origin));
 }

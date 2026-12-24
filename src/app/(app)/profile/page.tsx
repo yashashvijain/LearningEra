@@ -41,7 +41,7 @@ export default async function ProfilePage() {
         </div>
         <div>
           <dt>Time learning</dt>
-          <dd style={{ fontSize: "clamp(26px, 3vw, 36px)", whiteSpace: "nowrap" }}>{formatMinutes(me.minutesLearned)}</dd>
+          <dd style={{ fontSize: "clamp(18px, 5.2vw, 36px)", whiteSpace: "nowrap" }}>{formatMinutes(me.minutesLearned)}</dd>
         </div>
       </dl>
 

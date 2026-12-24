@@ -41,22 +41,23 @@ function levelInfo(xp: number) {
 /** The signed-in learner, or null, always read fresh. */
 export async function loadLearner(): Promise<Learner | null> {
   const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-  if (!user) return null;
+  // Checks the session's signature locally; the database checks it again on every query.
+  const { data: auth } = await supabase.auth.getClaims();
+  if (!auth) return null;
+  const { sub: id, email } = auth.claims;
   const [{ data: p }, { data: langs }] = await Promise.all([
     supabase
       .from("profiles")
       .select("username, display_name, avatar, total_xp, lessons_completed, total_seconds, current_streak, longest_streak, daily_goal, active_language, timezone, created_at")
-      .eq("id", user.id)
+      .eq("id", id)
       .maybeSingle(),
-    supabase.from("user_languages").select("language_code, xp").eq("user_id", user.id).order("started_at"),
+    supabase.from("user_languages").select("language_code, xp").eq("user_id", id).order("started_at"),
   ]);
   const xp = p?.total_xp ?? 0;
+  const joinedAt = p?.created_at ?? new Date().toISOString();
   return {
-    id: user.id,
-    username: p?.username ?? user.email?.split("@")[0] ?? "learner",
+    id,
+    username: p?.username ?? email?.split("@")[0] ?? "learner",
     displayName: p?.display_name || p?.username || "Learner",
     avatarUrl: isAvatar(p?.avatar) ? `/avatar?v=${createHash("sha256").update(p.avatar).digest("hex").slice(0, 16)}` : null,
     totalXp: xp,
@@ -67,9 +68,9 @@ export async function loadLearner(): Promise<Learner | null> {
     longestStreak: p?.longest_streak ?? 0,
     dailyGoalMinutes: p?.daily_goal ?? 10,
     activeLanguage: (p?.active_language as LanguageCode | null) ?? null,
-    joinedAt: p?.created_at ?? user.created_at,
+    joinedAt,
     timeZone: safeTimeZone(p?.timezone) ?? "UTC",
-    joined: new Date(p?.created_at ?? user.created_at).toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
+    joined: new Date(joinedAt).toLocaleDateString("en-GB", { month: "long", year: "numeric" }),
     languages: (langs ?? []).map((l) => ({ code: l.language_code as LanguageCode, xp: l.xp })),
   };
 }
